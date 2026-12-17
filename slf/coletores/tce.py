@@ -27,6 +27,12 @@ URL = "https://dados.tce.rs.gov.br/dados/municipal/empenhos/{ano}/{codigo}.csv.z
 
 def coletar() -> Coleta:
     cfg = ente()
+    if cfg.get("tce_sp"):
+        # cidade de São Paulo: o coletor do TCE-SP (tce_sp.py) grava na mesma fonte "tce" e na mesma
+        # tabela de staging; a seção que existir no config escolhe o tribunal (D52)
+        from . import tce_sp
+
+        return tce_sp.coletar()
     orgaos = [int(o["codigo"]) for o in (cfg.get("tce_rs") or {}).get("orgaos") or []]
     anterior = ultima_coleta_boa("tce")
     col = Coleta("tce")

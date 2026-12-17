@@ -143,6 +143,19 @@ def _jpeg(largura: int, altura: int) -> bytes:
 # TCE-RS: um zip por órgão e ano, com o CSV da fixture dentro; o que não tem fixture dá 404.
 # PEDIDOS_TCE conta os pedidos por caminho (o teste de reaproveitar ano fechado olha isso).
 PEDIDOS_TCE: collections.Counter = collections.Counter()
+PEDIDOS_TCE_SP: collections.Counter = collections.Counter()
+
+
+def _tce_sp(caminho: str) -> httpx.Response:
+    """TCE-SP: um JSON por município, ano e mês; mês sem fixture é lista vazia como na API real."""
+    PEDIDOS_TCE_SP[caminho] += 1
+    m = re.fullmatch(r"/api/json/despesas/([a-z0-9-]+)/(\d{4})/(\d{1,2})", caminho)
+    if not m or m[1] != "macaubal":
+        return httpx.Response(404)
+    arq = FIXTURES / "tce_sp" / f"{m[2]}-{int(m[3]):02d}.json"
+    if not arq.exists():
+        return httpx.Response(200, json=[])
+    return httpx.Response(200, json=json.loads(arq.read_text(encoding="utf-8")))
 
 
 def _tce(caminho: str) -> httpx.Response:
@@ -161,6 +174,8 @@ def responder(request: httpx.Request) -> httpx.Response:
     caminho, params = request.url.path, dict(request.url.params)
     if request.url.host == "dados.tce.rs.gov.br":
         return _tce(caminho)
+    if request.url.host == "transparencia.tce.sp.gov.br":
+        return _tce_sp(caminho)
     if request.url.host == "cdn.exemplo":  # fotos da Câmara: só a do Beto existe
         if caminho == "/2.jpg":
             return httpx.Response(200, content=_jpeg(300, 400), headers={"Content-Type": "image/jpeg"})
@@ -201,6 +216,7 @@ def pasta_limpa():
     """Cada teste começa sem data/ (raw, banco e revisão)."""
     shutil.rmtree(HOME / "data", ignore_errors=True)
     PEDIDOS_TCE.clear()
+    PEDIDOS_TCE_SP.clear()
     yield
 
 
@@ -230,3 +246,9 @@ def banco(api_falsa):
 def pedidos_tce():
     """Quantas vezes cada arquivo do TCE-RS foi pedido no teste."""
     return PEDIDOS_TCE
+
+
+@pytest.fixture
+def pedidos_tce_sp():
+    """Quantas vezes cada mês do TCE-SP foi pedido no teste."""
+    return PEDIDOS_TCE_SP

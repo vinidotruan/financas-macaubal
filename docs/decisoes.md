@@ -1150,6 +1150,56 @@ de Instagram continuam um protótipo à parte.
 
 ---
 
+### D52 · TCE-SP: despesas por órgão, mês e evento · 17/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** O TCE-RS só cobre o Rio Grande do Sul. Para Macaubal (SP), a despesa por credor não
+pode vir dos zips do TCE-RS; o Tribunal de Contas do Estado de São Paulo publica uma API aberta de
+despesas por município, ano e mês, sem login. Fonte liberada pelo Ruan em 17/12/2026 só para esta
+cópia local.
+
+**Decisão.** Um coletor novo, `slf/coletores/tce_sp.py`, ativado pela seção `tce_sp` de
+`config/ente.yaml` (`municipio: macaubal`, `prefeitura: PREFEITURA MUNICIPAL DE MACAUBAL`) no lugar de
+`tce_rs`. A fonte continua chamada `tce` (raw, staging, API e regras existentes), sem tocar no
+coletor do TCE-RS. Uma chamada por ano e mês em
+`https://transparencia.tce.sp.gov.br/api/json/despesas/{municipio}/{ano}/{mes}`; cada resposta é
+guardada como JSON imutável (`{ano}-{mes}.json`) com manifest. Mês sem despesa vem `200 []` e é
+guardado como lista vazia; 404 ou resposta que não é lista falha a coleta inteira e mantém a anterior
+(o `_OK` só fecha no fim). Como no TCE-RS, o ano corrente e o anterior são baixados de novo a cada
+coleta (o município manda correções depois); anos mais velhos são reaproveitados da última coleta boa.
+
+Os campos do TCE-SP viram as colunas de `staging.tce_operacao` (`_carregar_tce_sp` em
+`slf/processar.py`, `traduzir_linha` no coletor): `orgao` pelo nome; `evento` Empenhado/Reforço/Anulação
+viram E (`Anulação` entra negativa em `vl_empenho`, como o estorno do TCE-RS), `Valor Liquidado` vira
+L e `Valor Pago` vira P mantendo o sinal que a fonte manda (o TCE-SP já traz valores negativos em
+`Valor Pago` e `Valor Liquidado`); `dt_emissao_despesa` dd/mm/aaaa vira `dt_operacao` ISO e
+`vl_despesa` com vírgula decimal vira valor com ponto. `orgao_codigo` é um código estável de 6
+dígitos derivado do nome normalizado (`codigo_orgao`), usado também por `consultas._prefeitura_do_config`
+para achar a prefeitura configurada. O pagamento continua contando no ano e mês da data da despesa,
+lendo todos os arquivos mensais: correções que chegam em meses posteriores com data antiga entram no
+mês da data, como no TCE-RS (D44). `id_fornecedor` com `PESSOA FÍSICA - <código>` e
+`IDENTIFICAÇÃO ESPECIAL - SEM CPF/CNPJ - <código>` vira `tp_pessoa = 'PF'` sem documento (o número é
+código interno, não CPF; nunca entra em `cnpj_cpf`, D40); `CNPJ - PESSOA JURÍDICA - <14 dígitos>` vira
+PJ com o CNPJ. `ds_funcao` fica nula e o core agrupa em "Sem função"; `licitacao`, `historico`,
+`nr_pagamento` e `cd_credor` não existem na fonte e ficam nulos.
+
+**O que ficou de fora.** A função orçamentária por pagamento (o TCE-SP não manda; a aba de áreas mostra
+só "Sem função" até outra fonte), a licitação/contrato do empenho, o histórico e o portal da
+transparência municipal. O TCE-SP cobre com uma API todos os municípios paulistas; para outra cidade de
+SP, bastam `tce_sp.municipio` e `tce_sp.prefeitura`.
+
+**Onde está.** `slf/coletores/tce_sp.py`; dispatcher em `slf/coletores/tce.py`; `_carregar_tce_sp` em
+`slf/processar.py`; link e prefeitura em `slf/consultas.py`; `config/ente.yaml` (`tce_sp`); testes em
+`tests/test_tce_sp.py` com fixtures reais só de PJ em `tests/fixtures/tce_sp/` (CNPJs públicos, sem
+CPF nem nome de pessoa física).
+
+**Conferência (17/12/2026).** Coleta local de 72 meses (2021-01 a 2026-12): 168.535 linhas, 3 órgãos
+(Prefeitura, Câmara, Fundo Municipal de Seguridade Social). Pagamento da prefeitura em janeiro de 2025:
+R$ 2.167.617,05 no `core.despesa_mes` e a mesma soma no `Valor Pago` da API. O banco tem 320 linhas de
+`Valor Pago` nesse mês contra 314 no arquivo de janeiro; as 6 a mais são correções reais vindas dos
+arquivos de fevereiro e novembro, com data de janeiro, que somam zero.
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os

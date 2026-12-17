@@ -238,8 +238,13 @@ TCE_COLUNAS = ["tipo_operacao", "dt_operacao", "nr_empenho", "nr_pagamento", "cd
 
 
 def _carregar_tce(con) -> str | None:
-    """Os zips da última coleta boa do TCE-RS em staging.tce_operacao, com o órgão e o ano do nome do
-    arquivo (`empenhos/{codigo}-{ano}.csv.zip`). Sem coleta, a tabela vazia."""
+    """Os dados da última coleta boa do tribunal de contas em staging.tce_operacao. Com a seção
+    `tce_sp` no config, lê os JSONs mensais do TCE-SP (D52); com `tce_rs`, os zips do TCE-RS (D44).
+    Sem coleta, a tabela vazia."""
+    from .config import ente
+
+    if ente().get("tce_sp"):
+        return _carregar_tce_sp(con)
     colunas = ", ".join(f'"{c}" varchar' for c in ["orgao_codigo", "ano_arquivo", *TCE_COLUNAS])
     con.execute(f"create or replace table staging.tce_operacao ({colunas})")
     pasta = ultima_coleta_boa("tce")
@@ -252,6 +257,27 @@ def _carregar_tce(con) -> str | None:
             csv = z.extract(z.namelist()[0], tmp)
             con.execute(f"insert into staging.tce_operacao select '{int(codigo)}', '{int(ano)}', {lista} "
                         f"from read_csv('{csv}', header=true, all_varchar=true)")
+    return pasta.name
+
+
+def _carregar_tce_sp(con) -> str | None:
+    """Um JSON por mês ({ano}-{mes}.json) da última coleta boa do TCE-SP, traduzido linha a linha para
+    as colunas do TCE-RS (tce_sp.traduzir_linha). O mês do arquivo é o `ano_arquivo`."""
+    from .coletores import tce_sp
+
+    colunas = ", ".join(f'"{c}" varchar' for c in ["orgao_codigo", "ano_arquivo", *TCE_COLUNAS])
+    con.execute(f"create or replace table staging.tce_operacao ({colunas})")
+    pasta = ultima_coleta_boa("tce")
+    if not pasta:
+        return None
+    ordem = ["orgao_codigo", "ano_arquivo", *TCE_COLUNAS]
+    inserir = f"insert into staging.tce_operacao values ({', '.join('?' * len(ordem))})"
+    for arq in sorted(pasta.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].json")):
+        ano = int(arq.name[:4])
+        linhas = json.loads(arq.read_text(encoding="utf-8"))
+        registros = [tce_sp.traduzir_linha(x, ano) for x in linhas]
+        if registros:
+            con.executemany(inserir, [[r.get(c) for c in ordem] for r in registros])
     return pasta.name
 
 

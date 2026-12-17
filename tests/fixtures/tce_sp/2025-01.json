@@ -1,0 +1,162 @@
+[
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "167-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "15/01/2025",
+  "vl_despesa": "241,60"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "223-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "21/01/2025",
+  "vl_despesa": "120,80"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "113-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02750401000194",
+  "nm_fornecedor": "AUTO POSTO DELTA MACAUBAL LTDA",
+  "dt_emissao_despesa": "13/01/2025",
+  "vl_despesa": "488,32"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "394-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "14/01/2025",
+  "vl_despesa": "980,00"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "293-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 20265214000105",
+  "nm_fornecedor": "MELO E BORSATO ASSESSORIA CONTABIL LTDA ME",
+  "dt_emissao_despesa": "28/01/2025",
+  "vl_despesa": "6866,23"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "38-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 03892051000163",
+  "nm_fornecedor": "EDITORA DANGUS LTDA",
+  "dt_emissao_despesa": "07/01/2025",
+  "vl_despesa": "46686,16"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Anulação",
+  "nr_empenho": "38-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 03892051000163",
+  "nm_fornecedor": "EDITORA DANGUS LTDA",
+  "dt_emissao_despesa": "07/01/2025",
+  "vl_despesa": "46686,16"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Anulação",
+  "nr_empenho": "293-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 20265214000105",
+  "nm_fornecedor": "MELO E BORSATO ASSESSORIA CONTABIL LTDA ME",
+  "dt_emissao_despesa": "31/01/2025",
+  "vl_despesa": "6866,23"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "394-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "14/01/2025",
+  "vl_despesa": "2,35"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "167-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "15/01/2025",
+  "vl_despesa": "0,58"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "113-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02750401000194",
+  "nm_fornecedor": "AUTO POSTO DELTA MACAUBAL LTDA",
+  "dt_emissao_despesa": "13/01/2025",
+  "vl_despesa": "488,32"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "113-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02750401000194",
+  "nm_fornecedor": "AUTO POSTO DELTA MACAUBAL LTDA",
+  "dt_emissao_despesa": "13/01/2025",
+  "vl_despesa": "1,17"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "223-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "21/01/2025",
+  "vl_despesa": "0,29"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "223-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "21/01/2025",
+  "vl_despesa": "120,80"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "394-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "14/01/2025",
+  "vl_despesa": "980,00"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "167-2025",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02658717000150",
+  "nm_fornecedor": "VESSONI E VESSONI LTDA - EPP",
+  "dt_emissao_despesa": "15/01/2025",
+  "vl_despesa": "241,60"
+ }
+]

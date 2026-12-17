@@ -1,0 +1,92 @@
+[
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Empenhado",
+  "nr_empenho": "55-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 08225893000185",
+  "nm_fornecedor": "INSTAR TECN EM INFORM COM EQUIP INFORM LTDA ME",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "525,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Empenhado",
+  "nr_empenho": "56-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 09570732000434",
+  "nm_fornecedor": "MPS DISTRIBUIDORA MERCANTIL LTDA",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "1197,02"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Anulação",
+  "nr_empenho": "55-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 08225893000185",
+  "nm_fornecedor": "INSTAR TECN EM INFORM COM EQUIP INFORM LTDA ME",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "525,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Anulação",
+  "nr_empenho": "56-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 09570732000434",
+  "nm_fornecedor": "MPS DISTRIBUIDORA MERCANTIL LTDA",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "1197,02"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "56-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 09570732000434",
+  "nm_fornecedor": "MPS DISTRIBUIDORA MERCANTIL LTDA",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "0,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "55-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 08225893000185",
+  "nm_fornecedor": "INSTAR TECN EM INFORM COM EQUIP INFORM LTDA ME",
+  "dt_emissao_despesa": "01/03/2024",
+  "vl_despesa": "0,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Empenhado",
+  "nr_empenho": "61-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11548549000131",
+  "nm_fornecedor": "ANTONIO LUIS BUENO",
+  "dt_emissao_despesa": "18/03/2024",
+  "vl_despesa": "207,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "61-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11548549000131",
+  "nm_fornecedor": "ANTONIO LUIS BUENO",
+  "dt_emissao_despesa": "18/03/2024",
+  "vl_despesa": "207,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Março",
+  "evento": "Valor Pago",
+  "nr_empenho": "61-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11548549000131",
+  "nm_fornecedor": "ANTONIO LUIS BUENO",
+  "dt_emissao_despesa": "28/03/2024",
+  "vl_despesa": "207,00"
+ }
+]

@@ -1,0 +1,522 @@
+[
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "10-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 39875566000100",
+  "nm_fornecedor": "ISABELA FERNANDA PEREIRA INFORMATICA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "139,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "25-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 00000000347540",
+  "nm_fornecedor": "BANCO DO BRASIL SA",
+  "dt_emissao_despesa": "26/01/2024",
+  "vl_despesa": "0,35"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "22-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 51894921000186",
+  "nm_fornecedor": "BUISSA BUISSA E CIA LTDA",
+  "dt_emissao_despesa": "22/01/2024",
+  "vl_despesa": "196,71"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "4-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 38167578000100",
+  "nm_fornecedor": "JVPNEWS DIGITAL AGENCIA ON E OFF LTDA.",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "550,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "24-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02558157000162",
+  "nm_fornecedor": "TELEFONICA-TELECOMUN.SCO PAULO SA",
+  "dt_emissao_despesa": "23/01/2024",
+  "vl_despesa": "76,02"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "1-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 07099280000186",
+  "nm_fornecedor": "AUTO POSTO MANTOVANI EIRELI",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "265,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "9-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02328280000197",
+  "nm_fornecedor": "ELEKTRO- ELETRICIDADE E SERVICOS SA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "153,14"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "6-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 18237493000143",
+  "nm_fornecedor": "ASSESSORIA EMPRESARIAL AZEVEDO e AZEVEDO LTDA",
+  "dt_emissao_despesa": "17/01/2024",
+  "vl_despesa": "1412,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "3-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 10353071000121",
+  "nm_fornecedor": "PIRONDI SOFWARE LTDA.",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "1579,39"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "21-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 04265365000107",
+  "nm_fornecedor": "CLAUDIO GILBERTO PAMPLONA ME",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "170,89"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "19-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 16731985000165",
+  "nm_fornecedor": "FUNDO MUNICIPAL DE SEGURIDADE SOCIA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "6305,49"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "8-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 01109184000195",
+  "nm_fornecedor": "UOL UNIVERSO ONLINE SA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "102,25"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "5-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 26579777000308",
+  "nm_fornecedor": "GRIFON DIGITAL SERVICOS LTDA",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "552,05"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "2-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 51894921000186",
+  "nm_fornecedor": "BUISSA BUISSA E CIA LTDA",
+  "dt_emissao_despesa": "09/01/2024",
+  "vl_despesa": "10,29"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "23-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11149651000164",
+  "nm_fornecedor": "ROSIMEIRE CANUTO DA SILVEIRA OLIVEIRA ME",
+  "dt_emissao_despesa": "24/01/2024",
+  "vl_despesa": "54,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "7-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 59847780000152",
+  "nm_fornecedor": "AUSTA CLINICAS ASSES. MEDICA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "1889,24"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "1-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 07099280000186",
+  "nm_fornecedor": "AUTO POSTO MANTOVANI EIRELI",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "265,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "3-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 10353071000121",
+  "nm_fornecedor": "PIRONDI SOFWARE LTDA.",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "1579,39"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "4-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 38167578000100",
+  "nm_fornecedor": "JVPNEWS DIGITAL AGENCIA ON E OFF LTDA.",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "550,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "25-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 00000000347540",
+  "nm_fornecedor": "BANCO DO BRASIL SA",
+  "dt_emissao_despesa": "31/01/2024",
+  "vl_despesa": "0,35"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "23-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11149651000164",
+  "nm_fornecedor": "ROSIMEIRE CANUTO DA SILVEIRA OLIVEIRA ME",
+  "dt_emissao_despesa": "31/01/2024",
+  "vl_despesa": "54,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "7-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 59847780000152",
+  "nm_fornecedor": "AUSTA CLINICAS ASSES. MEDICA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "1889,24"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "21-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 04265365000107",
+  "nm_fornecedor": "CLAUDIO GILBERTO PAMPLONA ME",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "170,89"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "19-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 16731985000165",
+  "nm_fornecedor": "FUNDO MUNICIPAL DE SEGURIDADE SOCIA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "6305,49"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "6-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 18237493000143",
+  "nm_fornecedor": "ASSESSORIA EMPRESARIAL AZEVEDO e AZEVEDO LTDA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "1412,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "10-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 39875566000100",
+  "nm_fornecedor": "ISABELA FERNANDA PEREIRA INFORMATICA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "139,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "24-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02558157000162",
+  "nm_fornecedor": "TELEFONICA-TELECOMUN.SCO PAULO SA",
+  "dt_emissao_despesa": "31/01/2024",
+  "vl_despesa": "76,02"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "5-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 26579777000308",
+  "nm_fornecedor": "GRIFON DIGITAL SERVICOS LTDA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "552,05"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "9-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02328280000197",
+  "nm_fornecedor": "ELEKTRO- ELETRICIDADE E SERVICOS SA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "153,14"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "8-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 01109184000195",
+  "nm_fornecedor": "UOL UNIVERSO ONLINE SA",
+  "dt_emissao_despesa": "20/01/2024",
+  "vl_despesa": "102,25"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "9-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02328280000197",
+  "nm_fornecedor": "ELEKTRO- ELETRICIDADE E SERVICOS SA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "153,14"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "19-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 16731985000165",
+  "nm_fornecedor": "FUNDO MUNICIPAL DE SEGURIDADE SOCIA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "6305,49"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "1-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 07099280000186",
+  "nm_fornecedor": "AUTO POSTO MANTOVANI EIRELI",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "265,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "25-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 00000000347540",
+  "nm_fornecedor": "BANCO DO BRASIL SA",
+  "dt_emissao_despesa": "26/01/2024",
+  "vl_despesa": "0,35"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "22-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 51894921000186",
+  "nm_fornecedor": "BUISSA BUISSA E CIA LTDA",
+  "dt_emissao_despesa": "22/01/2024",
+  "vl_despesa": "196,71"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "21-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 04265365000107",
+  "nm_fornecedor": "CLAUDIO GILBERTO PAMPLONA ME",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "170,89"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "2-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 51894921000186",
+  "nm_fornecedor": "BUISSA BUISSA E CIA LTDA",
+  "dt_emissao_despesa": "09/01/2024",
+  "vl_despesa": "10,29"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "5-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 26579777000308",
+  "nm_fornecedor": "GRIFON DIGITAL SERVICOS LTDA",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "552,05"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "6-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 18237493000143",
+  "nm_fornecedor": "ASSESSORIA EMPRESARIAL AZEVEDO e AZEVEDO LTDA",
+  "dt_emissao_despesa": "17/01/2024",
+  "vl_despesa": "1412,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "7-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 59847780000152",
+  "nm_fornecedor": "AUSTA CLINICAS ASSES. MEDICA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "1889,24"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "3-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 10353071000121",
+  "nm_fornecedor": "PIRONDI SOFWARE LTDA.",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "1579,39"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "8-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 01109184000195",
+  "nm_fornecedor": "UOL UNIVERSO ONLINE SA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "102,25"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "23-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 11149651000164",
+  "nm_fornecedor": "ROSIMEIRE CANUTO DA SILVEIRA OLIVEIRA ME",
+  "dt_emissao_despesa": "24/01/2024",
+  "vl_despesa": "54,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "4-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 38167578000100",
+  "nm_fornecedor": "JVPNEWS DIGITAL AGENCIA ON E OFF LTDA.",
+  "dt_emissao_despesa": "15/01/2024",
+  "vl_despesa": "550,00"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "10-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 39875566000100",
+  "nm_fornecedor": "ISABELA FERNANDA PEREIRA INFORMATICA",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "139,90"
+ },
+ {
+  "orgao": "CÂMARA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "24-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 02558157000162",
+  "nm_fornecedor": "TELEFONICA-TELECOMUN.SCO PAULO SA",
+  "dt_emissao_despesa": "23/01/2024",
+  "vl_despesa": "76,02"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "138-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 17771242000181",
+  "nm_fornecedor": "MIGUEL CREMAR PARRO",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "45,00"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Empenhado",
+  "nr_empenho": "102-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 62577929011412",
+  "nm_fornecedor": "COMPANHIA DE PROCESSAMENTO DE DADOS DO ESTADO DE SAO PAULO",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "645,33"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "138-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 17771242000181",
+  "nm_fornecedor": "MIGUEL CREMAR PARRO",
+  "dt_emissao_despesa": "19/01/2024",
+  "vl_despesa": "45,00"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Pago",
+  "nr_empenho": "102-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 62577929011412",
+  "nm_fornecedor": "COMPANHIA DE PROCESSAMENTO DE DADOS DO ESTADO DE SAO PAULO",
+  "dt_emissao_despesa": "30/01/2024",
+  "vl_despesa": "645,33"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "138-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 17771242000181",
+  "nm_fornecedor": "MIGUEL CREMAR PARRO",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "45,00"
+ },
+ {
+  "orgao": "PREFEITURA MUNICIPAL DE MACAUBAL",
+  "mes": "Janeiro",
+  "evento": "Valor Liquidado",
+  "nr_empenho": "102-2024",
+  "id_fornecedor": "CNPJ - PESSOA JURÍDICA - 62577929011412",
+  "nm_fornecedor": "COMPANHIA DE PROCESSAMENTO DE DADOS DO ESTADO DE SAO PAULO",
+  "dt_emissao_despesa": "04/01/2024",
+  "vl_despesa": "645,33"
+ }
+]

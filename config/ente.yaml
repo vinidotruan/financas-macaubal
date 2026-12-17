@@ -43,4 +43,9 @@ orgaos_pncp:
 #  - cnpj: "16731985000165"
 #    nome: Fundo Municipal de Seguridade Social de Macaubal
 
-# TCE-RS (D44) não vale para São Paulo: o TCE-SP entra na fase 2 (seção tce_sp).
+# TCE-SP, despesas por órgão, mês e evento (D52): a seção `tce_sp` escolhe o coletor do TCE-SP em
+# `slf coletar tce` e o carregamento em staging.tce_operacao. Endereços conferidos em 17/12/2026 em
+# transparencia.tce.sp.gov.br/apis. O TCE-RS (tce_rs, D44) não vale para São Paulo e não fica aqui.
+tce_sp:
+  municipio: macaubal                              # como o município aparece na URL da API do TCE-SP
+  prefeitura: PREFEITURA MUNICIPAL DE MACAUBAL     # nome do órgão como vem no campo `orgao`

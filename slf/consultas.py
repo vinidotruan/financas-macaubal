@@ -65,7 +65,27 @@ def _link(fonte: str) -> str | None:
         from .config import ente
 
         return (ente().get("camara") or {}).get("site")
+    if fonte == "tce":
+        from .config import ente
+
+        if ente().get("tce_sp"):
+            return "https://transparencia.tce.sp.gov.br/apis"
     return LINKS.get(fonte)
+
+
+def _prefeitura_do_config() -> int:
+    """O código do órgão da prefeitura: no TCE-RS vem de `tce_rs.prefeitura` (ou do primeiro órgão);
+    no TCE-SP, do nome em `tce_sp.prefeitura` pelo mesmo código estável usado na carga (D52)."""
+    from .config import ente
+
+    cfg = ente()
+    sp = cfg.get("tce_sp") or {}
+    if sp:
+        from .coletores.tce_sp import codigo_orgao
+
+        return codigo_orgao(sp.get("prefeitura") or "")
+    tce = cfg.get("tce_rs") or {}
+    return int(tce.get("prefeitura") or (tce.get("orgaos") or [{"codigo": 0}])[0]["codigo"])
 
 
 def _json(v):
@@ -297,10 +317,7 @@ class Consulta:
                 "semestre1": serie("pct_semestre1", 3)}
 
     def _prefeitura(self) -> int:
-        from .config import ente
-
-        tce = ente().get("tce_rs") or {}
-        return int(tce.get("prefeitura") or (tce.get("orgaos") or [{"codigo": 0}])[0]["codigo"])
+        return _prefeitura_do_config()
 
     def _areas(self, prefeitura: int) -> dict | None:
         """Quanto a prefeitura pagou em cada área (a função do orçamento: Educação, Saúde...) por ano, em
@@ -583,10 +600,7 @@ class Consulta:
                         "fontes": self._fontes(["transferegov", "congresso"])})
 
     def _prefeitura(self) -> int:
-        from .config import ente
-
-        tce = ente().get("tce_rs") or {}
-        return int(tce.get("prefeitura") or (tce.get("orgaos") or [{"codigo": 0}])[0]["codigo"])
+        return _prefeitura_do_config()
 
     def fornecedores(self, limite: int | None = None) -> list[dict]:
         sql = "select * from core.fornecedor order by valor_total desc, id"
@@ -614,7 +628,7 @@ class Consulta:
                             [f["ni"]])
         chaves = [c["id"] for c in contratos] + [c["compra_id"] for c in contratos if c["compra_id"]]
         sinais = self._ocorrencias(f"o.chave in ({','.join('?' * len(chaves))})", chaves) if chaves else []
-        # o nome do órgão vem da config (tce_rs.orgaos); sem ele, o nome que o TCE-RS usa
+        # o nome do órgão vem da config (tce_rs.orgaos) quando existe; sem ele, o nome que veio na despesa
         from .config import ente
 
         nomes = {int(o["codigo"]): o["nome"] for o in (ente().get("tce_rs") or {}).get("orgaos") or []}
