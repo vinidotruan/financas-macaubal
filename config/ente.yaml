@@ -1,57 +1,46 @@
 # Município analisado. Para outra cidade, troque estes campos e a lista de órgãos (docs/replicar.md).
-nome: São Leopoldo
-uf: RS
-ibge: 4318705
-cnpj_municipio: "89814693000160"
-inicio: 2022-01-01
+nome: Macaubal
+uf: SP
+ibge: 3528106              # código IBGE de 7 dígitos, conferido em 17/12/2026 em servicodados.ibge.gov.br/api/v1/localidades/municipios/3528106
+cnpj_municipio: "51848943000100"   # CNPJ da prefeitura, só dígitos (MUNICIPIO DE MACAUBAL)
+inicio: 2021-01-01         # um ano antes de São Leopoldo: as duas emendas Pix da cidade são de 2021 e 2022
 # fuso da cidade: a hora das coletas e a data de referência seguem ele, não o UTC do GitHub
 fuso: America/Sao_Paulo
 
 # Câmara de Vereadores: pedidos de providência e indicações, pelo JSON que o site da Câmara usa.
-# São Leopoldo usa o Legiflow; o endereço da API aparece no próprio site (docs/replicar.md).
-camara:
-  sistema: legiflow
-  api: https://api.camarasaoleopoldo.rs.gov.br
-  site: https://www.camarasaoleopoldo.rs.gov.br
+# Macaubal: sistema da Câmara ainda não confirmado (fase 3). Seção deixada de fora para não herdar
+# a Câmara de São Leopoldo (Legiflow).
+# camara:
+#   sistema: legiflow
+#   api: https://api.<dominio da camara>
+#   site: https://www.<dominio da camara>
 
-# Órgãos cujas compras entram no PNCP. CNPJs conferidos em 18/11/2026 no cadastro do PNCP
-# (/api/pncp/v1/orgaos/{cnpj}/unidades): todas as unidades ficam em São Leopoldo.
+# Órgãos cujas compras entram no PNCP. CNPJs conferidos em 17/12/2026 no cadastro do PNCP
+# (/api/pncp/v1/orgaos/{cnpj}/unidades): todas as unidades ficam em Macaubal (SP).
 orgaos_pncp:
-  - cnpj: "89814693000160"
-    nome: Prefeitura Municipal de São Leopoldo
-  - cnpj: "92931245000150"
-    nome: Fundação Hospital Centenário
-  - cnpj: "50144885000170"
-    nome: Fundação Municipal de Saúde de São Leopoldo
-  - cnpj: "88368386000130"
-    nome: SEMAE (Serviço Municipal de Água e Esgotos)
-  - cnpj: "88369426000168"
-    nome: Câmara Municipal de São Leopoldo
+  - cnpj: "51848943000100"
+    nome: Prefeitura Municipal de Macaubal
+    # 2 unidades ativas em Macaubal: códigos 1 e 986663
+  - cnpj: "13790889000108"
+    nome: Fundo Municipal de Saúde de Macaubal
+    # 1 unidade ativa em Macaubal: código 975475
 
-# Sem nenhuma unidade cadastrada no PNCP em 18/11/2026, então nunca publicaram nada lá.
+# Sem nenhuma unidade cadastrada no PNCP em 17/12/2026 (a API responde 404 "Órgão/entidade não
+# possui unidades"), então nunca publicaram nada lá.
 # Descomente se começarem a publicar (cada órgão custa umas 60 chamadas por coleta).
-#  - cnpj: "16814479000130"
-#    nome: Fundação Centro de Eventos São Leopoldo
-#  - cnpj: "89814693000240"
-#    nome: Município de São Leopoldo (filial 0002)
-#  - cnpj: "89814693000321"
-#    nome: Município de São Leopoldo (filial 0003)
-#  - cnpj: "89814693000402"
-#    nome: Município de São Leopoldo (filial 0004)
-#  - cnpj: "89814693000593"
-#    nome: Município de São Leopoldo (filial 0005)
+#  - cnpj: "51848943000290"
+#    nome: Município de Macaubal (filial 0002)
+#  - cnpj: "51848943000371"
+#    nome: Município de Macaubal (filial 0003)
+#  - cnpj: "51848943000452"
+#    nome: Município de Macaubal (filial 0004)
+#  - cnpj: "59854943000124"
+#    nome: Câmara Municipal de Macaubal
+#  - cnpj: "31186351000162"
+#    nome: Fundo Municipal de Educação do Município de Macaubal
+#  - cnpj: "14950242000150"
+#    nome: Fundo Municipal de Assistência Social de Macaubal
+#  - cnpj: "16731985000165"
+#    nome: Fundo Municipal de Seguridade Social de Macaubal
 
-# TCE-RS, despesa orçamentária por empenhos (D44): código de cada órgão no Tribunal, conferido em 19/11/2026
-# em dados.tce.rs.gov.br. A Fundação Municipal de Saúde não tem arquivo próprio; o instituto de
-# previdência (58706) fica de fora: é quase todo benefício pago a aposentados e pensionistas, com CPF.
-tce_rs:
-  prefeitura: 58700   # o órgão do cartão "quem mais recebeu da prefeitura" no Início
-  orgaos:
-    - codigo: 58700
-      nome: Prefeitura Municipal de São Leopoldo
-    - codigo: 58701
-      nome: Câmara Municipal de São Leopoldo
-    - codigo: 58702
-      nome: SEMAE
-    - codigo: 58704
-      nome: Fundação Hospital Centenário
+# TCE-RS (D44) não vale para São Paulo: o TCE-SP entra na fase 2 (seção tce_sp).
