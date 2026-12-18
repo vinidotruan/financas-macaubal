@@ -115,3 +115,12 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   - Nada publicado, sem push; fase 5 não iniciada.
 - Travou: nada.
 - Depois da Fase 4 (17/12, orquestrador): D55, CPF do titular no nome de PJ do TCE-SP conta como pessoa física (200 nomes, 10.516 linhas). Busca de lista oficial de bairros pedida pelo Ruan: ainda não feita (limite gratuito).
+- Busca de bairros oficiais (17/12, orquestrador, pedido do Ruan):
+  - IBGE, malha de bairros do Censo 2022 (`SP_bairros_CD2022`, 2.170 bairros em SP): nenhum de Macaubal (3528106).
+  - Câmara (portal Instar, leis e decretos, busca por "bairro", "loteamento", "jardim", "perímetro urbano", "denomina"):
+    não há lei com a lista de bairros. Leis isoladas dão nome a Santos Reis, Jardim Buissa 1, 2 e 3 (lei 10/1988 e
+    ato de 2026), Jardim das Palmeiras, Jardim do Sol, Jardim São Paulo, Jardim Florença, Conjunto Habitacional
+    Nova Era e Conjunto Habitacional N. S. Aparecida. Lista parcial, sem Centro e sem geometria.
+  - Medida nos 129 pedidos: (a) regra atual (nome logo depois de "bairro"): 1 pedido; (b) nome em qualquer parte da
+    ementa: 13, dos quais ~4 são falsos (Rua Carmo Buissa, Vicinal Labib Buissa); ~9 reais (7%).
+  - Nada mudou no código; `slf/bairros.yaml` segue vazio até o Ruan decidir.
