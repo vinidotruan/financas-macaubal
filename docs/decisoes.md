@@ -1258,6 +1258,53 @@ a contagem independente no HTML). `core.proposicao` 561, `core.pedido` 129, `cor
 
 ---
 
+### D54 · Macaubal nos textos, bairros e repasses · 17/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** O código herdado de São Leopoldo ainda tinha a lista de grafias de bairros de lá em
+`slf/bairros.yaml`, o CNPJ do IAPS e o padrão do Banrisul em `slf/repasses.yaml`, além de nomes de
+São Leopoldo no README, no pyproject, no package.json, no título da tela provisória e nos textos das
+telas (TCE-RS, SEMAE, Hospital Centenário). Com dados de Macaubal, isso marcaria como repasse o que
+não é (ou deixaria de marcar o fundo de previdência local) e mostraria ao morador nomes de outra
+cidade.
+
+**Decisão.**
+
+- `slf/bairros.yaml` fica vazio (`{}`): o portal Instar da Câmara não publica lista oficial de
+  bairros nem manda bairro por API. Sem lista confirmada, bairro não é inventado; quando houver
+  lista oficial, cada bairro entra como chave e as outras grafias como apelidos. Os testes que
+  exercitam bairro usam a lista sintética da fixture da Câmara, não a de São Leopoldo.
+- `slf/repasses.yaml`: o CNPJ do instituto de previdência passa a ser o do Fundo Municipal de
+  Seguridade Social de Macaubal, `16731985000165` (conferido nos fornecedores do TCE-SP e na lista
+  de CNPJs de Macaubal já verificada na Fase 1), com o apelido `^FMSS` (sigla que o TCE-SP usa em
+  `FMSS-FUNDO MUNIC.SEGURIDADE SOCIAL`). Remove o `^BANRISUL` (banco do RS, ausente dos 2.501 nomes
+  distintos de fornecedores do TCE-SP de Macaubal); os demais padrões servem para qualquer estado.
+- Textos: README, `pyproject.toml` (`financas-macaubal`), `front/package.json` e
+  `front/package-lock.json` (`financas-macaubal-front`), `uv.lock` e o título de `slf/web/index.html`
+  viram Macaubal. Nas telas, `TCE-RS` vira `TCE-SP`, as descrições das fontes deixam de citar SEMAE e
+  Hospital Centenário (PNCP: órgãos cadastrados; Câmara: indicações, situação, vereadores e
+  comissões; TCE: prefeitura, Câmara e fundos) e a nota de contas por área passa a dizer que Câmara
+  e fundos municipais prestam contas à parte. Nenhum desenho ou componente mudou.
+- `CLAUDE.md` ganha no topo a identificação de Macaubal; o restante das notas do projeto original,
+  `docs/superpowers/` e os dados sintéticos de `tests/` e `docs/decisoes.md` ficam como referência
+  histórica.
+
+**O que ficou de fora.** Lista de bairros (não há oficial) e a substituição de dados de exemplo do
+Storybook (`graficos.stories.tsx`), que são amostra de componente, não tela do painel. O
+reaproveitamento de dados do TCE-RS e dos testes de fixture continua como está: é herança do código
+original, não dado exibido de Macaubal.
+
+**Onde está.** `slf/bairros.yaml`, `slf/repasses.yaml`, `tests/test_tce.py`, `README.md`,
+`pyproject.toml`, `uv.lock`, `front/package.json`, `front/package-lock.json`, `slf/web/index.html`,
+`front/src/` (telas e `formato.ts`) e `CLAUDE.md`.
+
+**Conferência (17/12/2026).** `uv run slf atualizar` com as listas novas: `staging.repasse_cnpj` só
+com `16731985000165`; entre os credores do TCE-SP, `FMSS-FUNDO MUNIC.SEGURIDADE SOCIAL` e `FUNDO
+MUNICIPAL DE SEGURIDADE SOCIA` ficam como repasse, e nenhum Banrisul aparece. `core.bairro` e
+`core.pedido_bairro` seguem com 0 linhas (o painel fica sem bairro). `uv run pytest -q` (226) e
+`uv run ruff check .` passam; `npx tsc --noEmit` no front (Node 24) passa.
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os

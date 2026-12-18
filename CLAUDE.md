@@ -1,16 +1,15 @@
-# Finanças de São Leopoldo
+# Finanças de Macaubal (cópia local adaptada de São Leopoldo)
 
-Painel que junta dados públicos das emendas parlamentares destinadas a São Leopoldo (RS) e das
-finanças da prefeitura, e aponta **sinais de risco** (pontos de atenção, nunca acusações). Projeto
-pessoal do Ruan. Fala em português do Brasil, tanto na conversa quanto em textos de tela, commits e
-comentários.
+Painel que junta dados públicos das emendas parlamentares destinadas a Macaubal (SP) e das finanças
+da prefeitura, e aponta **sinais de risco** (pontos de atenção, nunca acusações). Cópia local do
+projeto pessoal do Ruan, adaptada de Finanças de São Leopoldo e nunca publicada. Fala em português do
+Brasil, tanto na conversa quanto em textos de tela, commits e comentários.
 
-- Município: IBGE `4318705`, CNPJ `89.814.693/0001-60`
-- Pasta: `~/studies/financas-sl`
-- Estado (19/11/2026): tarefas 1 a 4 feitas; site público em https://vinidotruan.github.io/financas-sl/,
-  atualizado pela coleta diária do GitHub Actions. Cadastro de parlamentares com cargo (fonte
-  `congresso` e `/parlamentares` da Câmara, D34). Andamento no artefato
-  https://claude.ai/artifact/BhPEo8UuT1SjqTmhk4TcoX
+- Município: IBGE `3528106`, CNPJ `51.848.943/0001-00`
+- Pasta: `~/studies/financas-macaubal`
+- Estado (17/12/2026): adaptação local em andamento (fases 0 a 4 feitas; relato em
+  `docs/andamento-macaubal.md`). Nada publicado e sem push. As seções abaixo sobre o projeto original,
+  seu site público e os workflows ficam como referência do código herdado.
 
 ## Objetivo desta etapa
 

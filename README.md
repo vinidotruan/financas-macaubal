@@ -1,9 +1,11 @@
-# Finanças de São Leopoldo
+# Finanças de Macaubal
 
-Coleta Transferegov (emendas Pix), SICONFI (RGF e RREO) e PNCP (contratos, compras e aditivos da
-prefeitura, das fundações, do SEMAE e da Câmara), os pedidos dos vereadores (Câmara Municipal) e o
-cadastro de deputados e senadores (Câmara dos Deputados e Senado), monta um banco DuckDB, roda as regras
-de sinal e serve um painel pro celular. Sinais são pontos de atenção, não acusações.
+Painel local de finanças públicas de Macaubal (SP), adaptado do projeto aberto Finanças de São
+Leopoldo. Coleta Transferegov (emendas Pix), SICONFI (RGF e RREO), PNCP (contratos, compras e
+aditivos dos órgãos cadastrados), TCE-SP (empenhos, liquidações e pagamentos), os pedidos dos
+vereadores (Câmara Municipal, pelo portal Instar) e o cadastro de deputados e senadores (Câmara dos
+Deputados e Senado), monta um banco DuckDB, roda as regras de sinal e serve um painel pro celular.
+Sinais são pontos de atenção, não acusações.
 
     uv sync
     (cd front && npm install && npm run build)   # front em site/ (Node do .nvmrc)
@@ -23,4 +25,5 @@ Testes: `uv run pytest` (sem rede, com fixtures no formato real das APIs) e `uv 
 
 Pastas: `data/raw` guarda tudo como veio (com manifest e sha256), `data/slf.duckdb` é o banco,
 `data/revisao.json` guarda seus status e notas. Regras em `slf/regras/*.yaml`. O conteúdo da API sai
-de `slf/consultas.py`, que concentra os filtros de privacidade.
+de `slf/consultas.py`, que concentra os filtros de privacidade. O andamento da adaptação de Macaubal
+está em `docs/andamento-macaubal.md`.

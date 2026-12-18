@@ -16,7 +16,7 @@ function QuemMaisRecebeu({ r }: { r: Inicio['recebeu'] }) {
   if (!r) {
     return (
       <CartaoPergunta pergunta="Quem mais recebeu da prefeitura">
-        <p class="vazio">O TCE-RS ainda não trouxe um ano completo de pagamentos.</p>
+        <p class="vazio">O TCE-SP ainda não trouxe um ano completo de pagamentos.</p>
       </CartaoPergunta>
     )
   }
@@ -43,7 +43,7 @@ function QuemMaisRecebeu({ r }: { r: Inicio['recebeu'] }) {
         </>
       )}
       <p class="apagado pequeno">
-        Sem órgãos públicos e bancos. Fonte: TCE-RS{!temPadrao && r.ate ? `, ${r.ano_corrente} até ${data(r.ate)}` : ''}.
+        Sem órgãos públicos e bancos. Fonte: TCE-SP{!temPadrao && r.ate ? `, ${r.ano_corrente} até ${data(r.ate)}` : ''}.
       </p>
     </CartaoCapa>
   )
@@ -83,7 +83,7 @@ function PadroesPagamentos({ r }: { r: Inicio['recebeu'] }) {
       {fraseTotal && (
         <BlocoPadrao pergunta="A prefeitura pagou mais a empresas em algum ano?" mudou={fraseTotal} capa={capaTotal}
           metodo={<>
-            <p>Soma do que a prefeitura pagou a empresas em cada ano, pelos dados do TCE-RS. {recorte}</p>
+            <p>Soma do que a prefeitura pagou a empresas em cada ano, pelos dados do TCE-SP. {recorte}</p>
             <p>São os valores de cada ano, sem correção pela inflação.</p>
             {hachurado}
             <p>O destaque é o ano completo que fica a 1,5 vez ou mais da mediana dos outros.</p>
@@ -97,7 +97,7 @@ function PadroesPagamentos({ r }: { r: Inicio['recebeu'] }) {
           metodo={<>
             <p>Pagamentos a empresas com data em dezembro, divididos pelo total pago a empresas no mesmo ano. {recorte}</p>
             <p>Se todo mês pagasse igual, cada um teria {um(100 / 12)} do ano.</p>
-            <p>Só entram anos que já têm dezembro no TCE-RS. O destaque é o ano a 3 pontos ou mais da mediana dos outros.</p>
+            <p>Só entram anos que já têm dezembro no TCE-SP. O destaque é o ano a 3 pontos ou mais da mediana dos outros.</p>
           </>}>
           <ColunasAno compacto formato={um} rotuloValor="Parte do ano paga em dezembro" destaque={p.dezembro.destaque?.ano}
             referencia={{ valor: 100 / 12, rotulo: 'se todo mês pagasse igual' }}
@@ -109,7 +109,7 @@ function PadroesPagamentos({ r }: { r: Inicio['recebeu'] }) {
           metodo={<>
             <p>Pagamentos a empresas de janeiro a junho, divididos pelo total pago a empresas no mesmo ano. {recorte}</p>
             <p>Se os dois semestres pagassem igual, o primeiro teria {um(50)}.</p>
-            <p>Só entram anos que já têm dezembro no TCE-RS. O destaque é o ano a 3 pontos ou mais da mediana dos outros.</p>
+            <p>Só entram anos que já têm dezembro no TCE-SP. O destaque é o ano a 3 pontos ou mais da mediana dos outros.</p>
           </>}>
           <ColunasAno compacto formato={um} rotuloValor="Parte do ano paga no primeiro semestre" destaque={p.semestre1.destaque?.ano}
             referencia={{ valor: 50, rotulo: 'metade do ano' }}
@@ -128,7 +128,7 @@ function PadroesPagamentos({ r }: { r: Inicio['recebeu'] }) {
             nota: <>Elas ficaram com {Math.min(...fixas) === Math.max(...fixas) ? <strong>{um(fixas[0])}</strong> : <><strong>{um(Math.min(...fixas))}</strong> a <strong>{um(Math.max(...fixas))}</strong></>} do que a prefeitura pagou a empresas em cada um desses anos.</>,
           }}
           metodo={<>
-            <p>A mesma empresa é o mesmo CNPJ. Entra no grupo quem recebeu da prefeitura em todos os anos completos do TCE-RS. {recorte}</p>
+            <p>A mesma empresa é o mesmo CNPJ. Entra no grupo quem recebeu da prefeitura em todos os anos completos do TCE-SP. {recorte}</p>
             <p>Em cada ano completo, de {num(Math.min(...porAno))} a {num(Math.max(...porAno))} empresas receberam.</p>
             {hachurado}
             <p>Quando um ano novo fechar, o grupo pode encolher: basta a empresa não receber nesse ano.</p>
@@ -228,7 +228,7 @@ function Areas({ a }: { a: Inicio['areas'] }) {
       rotuloLink="Comparar as áreas ano a ano">
       <BarrasValor formato={brlCurto}
         linhas={a.itens.map((i) => ({ chave: i.funcao, nome: `${i.funcao} · ${pctDireto(parte.get(i.funcao), 1)}`, valor: i.pago }))} />
-      <p class="apagado pequeno">As {a.itens.length} maiores áreas de {brlCurto(a.total)} pagos no ano. Fonte: TCE-RS.</p>
+      <p class="apagado pequeno">As {a.itens.length} maiores áreas de {brlCurto(a.total)} pagos no ano. Fonte: TCE-SP.</p>
     </CartaoPergunta>
   )
 }

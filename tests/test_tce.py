@@ -122,21 +122,24 @@ def _um_todos(sql: str):
 
 
 def test_padroes_de_repasse_com_nomes_reais():
-    # nomes como vêm do TCE-RS (19/11/2026): repasse e tributo retido não são empresa
+    # nomes públicos de fornecedores do TCE-SP de Macaubal e casos gerais: repasse e tributo retido não são empresa
     import re
 
     import yaml
 
     dados = yaml.safe_load((Path(__file__).parents[1] / "slf" / "repasses.yaml").read_text(encoding="utf-8"))
     eh_repasse = lambda nome: any(re.search(p, nome, re.I) for p in dados["padroes"])  # noqa: E731
-    for nome in ("INST. NACIONAL SEGURO SOCIAL", "RIO GRANDE DO SUL PODER JUDICIARIO", "BANCO DO BRASIL S/A",
-                 "CAIXA ECONOMICA FEDERAL", "FUNDACAO MUNICIPAL DE SAUDE DE SAO LEOPOLDO", "PASEP",
-                 "BANRISUL SOLUCOES EM PAGAMENTOS S.A. - INSTITUICAO DE PAGAME"):
+    for nome in ("INST. NACIONAL SEGURO SOCIAL", "TRIBUNAL DE JUSTICA DO ESTADO DE SAO PAULO", "BANCO DO BRASIL S/A",
+                 "CAIXA ECONOMICA FEDERAL", "FUNDACAO MUNICIPAL DE SAUDE", "PASEP",
+                 "FMSS-FUNDO MUNIC.SEGURIDADE SOCIAL"):
         assert eh_repasse(nome), nome
     for nome in ("GREEN CARD S/A REFEICOES COMERCIO E SERVICOS",
                  "INSTITUTO DESENVOLVIMENTO E ASSISTENCIA A SAUDE - IDEAS", "INSTALADORA ELETRICA MERCURIO",
-                 "RGE SUL DISTRIBUIDORA DE ENERGIA S.A.", "ONCOLOGIA CENTENARIO LTDA"):
+                 "RGE SUL DISTRIBUIDORA DE ENERGIA S.A.", "ONCOLOGIA CENTENARIO LTDA",
+                 "BANRISUL SOLUCOES EM PAGAMENTOS S.A. - INSTITUICAO DE PAGAME"):
         assert not eh_repasse(nome), nome
+    # o Fundo Municipal de Seguridade Social de Macaubal entra pelo CNPJ (como o instituto de previdência no original)
+    assert "16731985000165" in dados["cnpjs"] and "93850972000156" not in dados["cnpjs"]
 
 
 def test_credor_sem_documento_fica_fora_da_lista(banco):

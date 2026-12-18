@@ -156,7 +156,7 @@ export interface Fornecedor {
   pct_direto: number | null
   primeiro_contrato: string | null
   ultimo_contrato: string | null
-  /** pago por todos os órgãos coletados no TCE-RS, todos os anos (D44) */
+  /** pago por todos os órgãos coletados no TCE-SP, todos os anos (D44) */
   pago_total: number
   /** pago pela prefeitura em cada ano: { "2025": 400000 } */
   pago_prefeitura: Record<string, number>
@@ -255,7 +255,7 @@ export interface MinimoLegal {
 export interface Contas {
   limite_pessoal: LimitePessoal[]
   resultado_anual: ResultadoAnual[]
-  /** null sem pagamento por área no TCE-RS */
+  /** null sem pagamento por área no TCE-SP */
   areas: AreasGasto | null
   /** vazio enquanto a coleta não trouxe o Anexo 14 */
   minimos: MinimoLegal[]
@@ -317,7 +317,7 @@ export interface SeriePadrao {
 /** A aba Início (D44): /api/inicio e inicio.json */
 export interface Inicio {
   data_referencia: string
-  /** null quando o TCE-RS ainda não trouxe um ano com dezembro */
+  /** null quando o TCE-SP ainda não trouxe um ano com dezembro */
   recebeu: {
     ano: number
     total: number

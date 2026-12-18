@@ -1,7 +1,7 @@
 [project]
-name = "financas-sl"
+name = "financas-macaubal"
 version = "0.1.0"
-description = "Coleta e sinais de risco das finanças de São Leopoldo (fase 1)"
+description = "Coleta e pontos de atenção das finanças públicas de Macaubal (SP)"
 requires-python = ">=3.11"
 dependencies = [
   "httpx>=0.27",

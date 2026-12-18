@@ -20,7 +20,7 @@ function valorColuna(v: number): string {
   return `R$ ${Math.round(v)}`
 }
 
-/** O que a prefeitura pagou em cada área (função orçamentária), pelo TCE-RS (D48):
+/** O que a prefeitura pagou em cada área (função orçamentária), pelo TCE-SP (D48):
  *  as áreas do último ano completo lado a lado e uma área de cada vez, ano a ano. */
 function Areas({ a }: { a: AreasGasto }) {
   const [escolhida, setEscolhida] = useState('Educação')
@@ -75,7 +75,7 @@ function Areas({ a }: { a: AreasGasto }) {
         <CartaoPergunta pergunta={`Para que áreas foi o dinheiro da prefeitura em ${a.ano}`}>
           <BarrasValor linhas={linhas} formato={brlCurto} />
           <p class="apagado pequeno">
-            Só a prefeitura: {brlCurto(totalAno)} pagos em {a.ano}. O percentual é a parte de cada área nesse total. Fonte: TCE-RS.
+            Só a prefeitura: {brlCurto(totalAno)} pagos em {a.ano}. O percentual é a parte de cada área nesse total. Fonte: TCE-SP.
           </p>
         </CartaoPergunta>
       )}
@@ -83,11 +83,11 @@ function Areas({ a }: { a: AreasGasto }) {
         <BlocoPadrao pergunta={pergunta} mudou={frase} controles={controles} capa={capa}
           metodo={<>
             <p>
-              A área é a função orçamentária que a própria prefeitura informa ao TCE-RS em cada pagamento
+              A área é a função orçamentária que a própria prefeitura informa ao TCE-SP em cada pagamento
               (lista da Portaria MOG 42/1999). Entra tudo o que a prefeitura pagou, a empresas, pessoas e outros órgãos.
             </p>
             <p>
-              Só as contas da prefeitura. Hospital Centenário, SEMAE e Câmara prestam contas à parte e não entram aqui.
+              Só as contas da prefeitura. Câmara e fundos municipais prestam contas à parte e não entram aqui.
               Por isso o total é menor que a despesa paga do quadro "Receita e despesa do ano", que é a conta
               consolidada do município.
             </p>
@@ -148,7 +148,7 @@ function Minimos({ lista }: { lista: MinimoLegal[] }) {
           <BlocoPadrao key={m.area}
             pergunta={`${t.titulo}: a prefeitura aplicou o mínimo de ${minimo} dos impostos?`}
             mudou={frase}
-            // a capa (D51) guarda o "declarou": o número é da prefeitura, e quem julga é o TCE-RS (D49)
+            // a capa (D51) guarda o "declarou": o número é da prefeitura, e quem julga é o TCE-SP (D49)
             capa={{
               manchete: `Em ${m.ano}, a prefeitura declarou ter aplicado ${t.onde}`,
               valor: pctDireto(m.pct),
@@ -165,7 +165,7 @@ function Minimos({ lista }: { lista: MinimoLegal[] }) {
               </p>
               <p>
                 O percentual é o que a própria prefeitura declara ao Tesouro Nacional no fechamento do ano
-                (RREO, Anexo 14, 6º bimestre). Quem confere a conta e julga se o mínimo foi cumprido é o TCE-RS,
+                (RREO, Anexo 14, 6º bimestre). Quem confere a conta e julga se o mínimo foi cumprido é o TCE-SP,
                 e o número dele pode ser outro.
               </p>
               <p>
@@ -181,7 +181,7 @@ function Minimos({ lista }: { lista: MinimoLegal[] }) {
             </>}>
             <ColunasAno compacto formato={(n) => pctDireto(n)} rotuloValor={`Receita de impostos aplicada ${t.onde}`}
               referencia={{ valor: m.minimo, rotulo: 'Mínimo da lei' }}
-              // verde só descreve o número declarado em relação à linha; quem julga é o TCE-RS (D49)
+              // verde só descreve o número declarado em relação à linha; quem julga é o TCE-SP (D49)
               rotuloAtingiu="declarado igual ou acima do mínimo" rotuloNaoAtingiu="declarado abaixo do mínimo"
               pontos={m.anos.map((x) => ({
                 ano: x.ano, valor: x.pct,
@@ -297,7 +297,7 @@ export function TelaContas() {
   const contas = useCarregar(() => dados.contas(), [])
   return (
     <>
-      <Topo titulo="Contas da cidade" sub="Prefeitura, dados que ela mesma declara ao TCE-RS e ao Tesouro (SICONFI)" />
+      <Topo titulo="Contas da cidade" sub="Prefeitura, dados que ela mesma declara ao TCE-SP e ao Tesouro (SICONFI)" />
       <main class="conteudo">
         <Carregado estado={contas} oque="as contas">
           {(c) => {

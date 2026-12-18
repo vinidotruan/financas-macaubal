@@ -86,3 +86,31 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   - Documentação: D53 em `docs/decisoes.md`; linha de Instar em `docs/replicar.md`.
   - Nada publicado, sem push; fase 4 não iniciada.
 - Travou: nada.
+
+## Fase 4: o que é da cidade e não está no `ente.yaml`
+
+- Feito (17/12/2026):
+  - `slf/bairros.yaml` esvaziado (`{}`): o portal Instar não tem lista oficial de bairros nem manda
+    bairro por API; bairro inventado não entra. `slf/temas.yaml` ficou como está (temas valem para
+    qualquer cidade).
+  - `slf/repasses.yaml`: CNPJ do instituto de previdência de São Leopoldo (IAPS) trocado pelo do
+    Fundo Municipal de Seguridade Social de Macaubal (`16731985000165`, conferido nos fornecedores do
+    TCE-SP e na lista de CNPJs de Macaubal), mais o apelido `^FMSS`; removido `^BANRISUL` (banco do
+    RS, ausente dos 2.501 nomes de fornecedores do TCE-SP de Macaubal). `uv run slf atualizar` mostrou
+    `FMSS-FUNDO MUNIC.SEGURIDADE SOCIAL` e `FUNDO MUNICIPAL DE SEGURIDADE SOCIA` como repasse e
+    `core.bairro`/`core.pedido_bairro` com 0 linhas.
+  - Textos: `README.md` reescrito para Macaubal (fontes: Transferegov, SICONFI, PNCP, TCE-SP, Câmara
+    Instar, Congresso); `pyproject.toml` (`financas-macaubal` e nova descrição), `uv.lock`,
+    `front/package.json` e `front/package-lock.json` (`financas-macaubal-front`), título de
+    `slf/web/index.html` e topo do `CLAUDE.md`.
+  - Telas: `TCE-RS` virou `TCE-SP` em `front/src` (textos e comentários); descrições das fontes em
+    `fontes.tsx` deixaram de citar SEMAE e Hospital Centenário; nota de contas por área em
+    `contas.tsx` passou a citar Câmara e fundos municipais. Nenhum componente ou desenho mudou.
+    `npx tsc --noEmit` (Node 24 do `.nvmrc`) passou.
+  - Testes: `tests/test_tce.py::test_padroes_de_repasse_com_nomes_reais` atualizado para os padrões
+    e CNPJ de Macaubal (o caso Banrisul saiu porque era só do RS). `uv run pytest -q` (226) e
+    `uv run ruff check .` passando.
+  - Documentação: D54 em `docs/decisoes.md`. Ficaram como referência histórica/amostra: notas do
+    projeto original em `CLAUDE.md`, `docs/superpowers/`, dados sintéticos de `tests/` e o Storybook.
+  - Nada publicado, sem push; fase 5 não iniciada.
+- Travou: nada.

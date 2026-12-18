@@ -3,14 +3,14 @@
 # Um credor é repasse quando o CNPJ está em `cnpjs` ou o nome casa um dos `padroes` (regex, sem
 # diferenciar maiúsculas). A lista cresce quando um repasse aparecer entre as empresas.
 cnpjs:
-  - "93850972000156"   # IAPS, instituto de previdência dos servidores de São Leopoldo
+  - "16731985000165"   # FMSS, Fundo Municipal de Seguridade Social de Macaubal (previdência municipal, D54)
 padroes:
   - "^BANCO "                            # bancos: consignado, tarifa, retenção da folha
   - "^CAIXA ECONOMICA"                   # idem (Caixa Econômica Federal)
-  - "^BANRISUL"                          # Banrisul e a Banrisul Soluções em Pagamentos (cartões de benefício)
   - "PREVID"                             # institutos e fundos de previdência
   - "APOSENT.*PENS"                      # "instituto de aposentadorias e pensões"
   - "^FUNDACAO MUNICIPAL"                # fundações do próprio município
+  - "^FMSS"                              # sigla do Fundo Municipal de Seguridade Social no TCE-SP (D54)
   - "^FUNDO MUNICIPAL"                   # fundos municipais
   - "^MUNICIPIO "                        # o próprio município ou outro (convênios, consórcios)
   - "^PREFEITURA"

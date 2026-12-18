@@ -24,7 +24,7 @@ function BlocoConcentracao() {
     <BlocoPadrao pergunta="O dinheiro pago a empresas está concentrado em poucas?" mudou={frase}
       capa={capaPadrao(partesConcentracao(c))}
       metodo={<>
-        <p>Soma do que a prefeitura pagou a cada credor em cada ano, pelos dados do TCE-RS, só da prefeitura. Ficam de fora pessoa física, órgãos públicos e bancos (repasses).</p>
+        <p>Soma do que a prefeitura pagou a cada credor em cada ano, pelos dados do TCE-SP, só da prefeitura. Ficam de fora pessoa física, órgãos públicos e bancos (repasses).</p>
         <p>O ano hachurado ainda não fechou na fonte e por isso não entra na frase nem na mediana.</p>
         <p>O destaque é o ano completo mais distante da mediana dos outros, com pelo menos 3 pontos de diferença.</p>
       </>}>
@@ -86,13 +86,13 @@ export function TelaFichas({ lista, ordem }: { lista: 'parlamentares' | 'fornece
         ) : (
           <Carregado estado={fornecedores} oque="os fornecedores">
             {(fs) => {
-              // "pago-2025": pelo pago da prefeitura no ano (TCE-RS); sem ordem, pelo contratado (PNCP)
+              // "pago-2025": pelo pago da prefeitura no ano (TCE-SP); sem ordem, pelo contratado (PNCP)
               const anoPago = ordem?.startsWith('pago-') ? ordem.slice(5) : null
               const anos = [...new Set(fs.flatMap((f) => Object.keys(f.pago_prefeitura ?? {})))].sort().reverse()
               const valor = (f: Fornecedor) => (anoPago ? f.pago_prefeitura?.[anoPago] ?? 0 : f.valor_total)
               const vis = fs
                 .filter((f) => !termo || semAcento(f.nome).includes(termo) || (f.ni ?? '').includes(termo))
-                // por pago, só quem a prefeitura pagou naquele ano; por contratado, todos (empresa só do TCE-RS entra com "–")
+                // por pago, só quem a prefeitura pagou naquele ano; por contratado, todos (empresa só do TCE-SP entra com "–")
                 .filter((f) => !anoPago || valor(f) !== 0)
                 // por pago, as empresas vêm antes dos repasses: as 5 do topo são as 5 do cartão do Início
                 .sort((a, b) => (anoPago ? Number(a.repasse) - Number(b.repasse) : 0) || valor(b) - valor(a)
@@ -104,7 +104,7 @@ export function TelaFichas({ lista, ordem }: { lista: 'parlamentares' | 'fornece
                   <select id="ordem" class="seletor" value={ordem ?? ''}
                     onChange={(e) => { location.hash = link.fichas('fornecedores', (e.target as HTMLSelectElement).value || undefined) }}>
                     <option value="">Maior contratado (PNCP)</option>
-                    {anos.map((a) => <option key={a} value={`pago-${a}`}>Maior pago em {a} (TCE-RS)</option>)}
+                    {anos.map((a) => <option key={a} value={`pago-${a}`}>Maior pago em {a} (TCE-SP)</option>)}
                   </select>
                   {/* em qualquer ordem; some durante a busca, para o resultado ficar logo abaixo do campo */}
                   {!termo && <BlocoConcentracao />}
@@ -112,7 +112,7 @@ export function TelaFichas({ lista, ordem }: { lista: 'parlamentares' | 'fornece
                 <Cartao titulo="Fornecedores">
                   <p class="apagado pequeno">
                     {anoPago
-                      ? `Quanto a prefeitura pagou a cada credor em ${anoPago}, do maior para o menor (TCE-RS). Empresas primeiro; órgãos públicos e bancos vêm depois, com um selo: recebem repasses e retenções.`
+                      ? `Quanto a prefeitura pagou a cada credor em ${anoPago}, do maior para o menor (TCE-SP). Empresas primeiro; órgãos públicos e bancos vêm depois, com um selo: recebem repasses e retenções.`
                       : 'Quanto cada empresa ou pessoa tem em contratos com os órgãos da cidade (valor global, já com os aditivos), do maior para o menor.'}{' '}
                     {vis.length > mostrados.length ? `Mostrando os ${mostrados.length} maiores de ${num(vis.length)}; use a busca para achar os outros.` : `${num(vis.length)} fornecedores.`}
                   </p>
@@ -128,7 +128,7 @@ export function TelaFichas({ lista, ordem }: { lista: 'parlamentares' | 'fornece
                             {f.contratos
                               ? `${f.contratos} ${f.contratos === 1 ? 'contrato' : 'contratos'} · ${pct(f.pct_direto)} sem licitação`
                               : 'sem contrato no PNCP'}
-                            {f.pago_total ? ` · ${brlCurto(f.pago_total)} pagos (TCE-RS)` : ''}
+                            {f.pago_total ? ` · ${brlCurto(f.pago_total)} pagos (TCE-SP)` : ''}
                           </span>
                         </>
                       )
@@ -201,7 +201,7 @@ export function TelaFornecedor({ id }: { id: string }) {
   return (
     <Carregado estado={ficha} oque="o fornecedor">
       {(f) => {
-        // "Contratado" (PNCP) e "Pago" (TCE-RS) têm fonte e período diferentes: cada número diz de onde vem e
+        // "Contratado" (PNCP) e "Pago" (TCE-SP) têm fonte e período diferentes: cada número diz de onde vem e
         // desde quando, para o pago maior que o contratado não ser lido como pagamento a mais
         const desde = f.contratos ? data(f.primeiro_contrato)?.slice(3) : null
         const anosPagos = [...new Set(f.pagos.map((p) => p.ano))].sort((a, b) => a - b)
@@ -214,18 +214,18 @@ export function TelaFornecedor({ id }: { id: string }) {
               <Numeros itens={[
                 { rotulo: 'Contratos', valor: num(f.contratos) },
                 { rotulo: 'Contratado', valor: f.contratos ? brlCurto(f.valor_total) : VAZIO, notas: [desde && `PNCP, desde ${desde}`] },
-                { rotulo: 'Pago', valor: f.pago_total ? brlCurto(f.pago_total) : VAZIO, notas: [anosPagos.length > 0 && `TCE-RS, ${periodo}`] },
+                { rotulo: 'Pago', valor: f.pago_total ? brlCurto(f.pago_total) : VAZIO, notas: [anosPagos.length > 0 && `TCE-SP, ${periodo}`] },
               ]} />
               {desde && anosPagos.length > 0 && (
                 <p class="apagado pequeno">
-                  Os dois números não se comparam direto. O PNCP traz contratos assinados a partir de {desde}; o TCE-RS
+                  Os dois números não se comparam direto. O PNCP traz contratos assinados a partir de {desde}; o TCE-SP
                   traz tudo o que foi pago desde {anosPagos[0]}, inclusive por contratos mais antigos.
                 </p>
               )}
               {f.repasse && <p class="apagado pequeno"><span class="chip cargo">órgão público ou banco</span> Recebe repasses ou retenções, não é venda de bem ou serviço.</p>}
             </Cartao>
             {f.pagos.length > 0 && (
-              <Cartao titulo="Pagamentos por ano (TCE-RS)">
+              <Cartao titulo="Pagamentos por ano (TCE-SP)">
                 <ul class="lista">
                   {f.pagos.map((p) => (
                     <li key={`${p.orgao_nome}-${p.ano}`}>
