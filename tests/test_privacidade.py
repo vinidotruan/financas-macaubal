@@ -116,6 +116,15 @@ def test_conferir_acha_o_que_nao_pode_ir_ao_ar(tmp_path):
     }
 
 
+def test_conferir_acha_mei_com_raiz_separada_por_espacos(tmp_path):
+    # o TCE-SP manda a raiz do CNPJ do MEI com espaços: "12 345 678 FULANA EXEMPLO" (D56)
+    _gravar(tmp_path, "fornecedores.json", [{"nome": "12 345 678 FULANA EXEMPLO"}])
+    achados = conferir(tmp_path)
+    assert [(a.arquivo, a.caminho, a.regra) for a in achados] == [
+        ("fornecedores.json", "[0].nome", "MEI com o nome do dono")
+    ]
+
+
 def test_relatorio_da_conferencia_nao_espalha_o_dado(tmp_path):
     # o relatório vai para o log do GitHub, que é público
     _exemplo(tmp_path)

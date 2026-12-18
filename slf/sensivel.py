@@ -114,7 +114,8 @@ def limpar_pedido(texto: str | None) -> str | None:
 # e nomes viram iniciais) e uma chave: o sha1 do texto, usada na lista de falsos positivos liberados.
 
 _CPF_INTEIRO = _CPF
-_MEI_NOVO = re.compile(r"^\s*\d{2}\.?\d{3}\.?\d{3}\s+[^\d\s]")
+# A raiz do CNPJ do MEI pode vir com pontos, sem separador ou com espaços ("12 345 678 FULANO", do TCE-SP).
+_MEI_NOVO = re.compile(r"^\s*\d{2}[ .]?\d{3}[ .]?\d{3}\s+[^\d\s]")
 _ROTULO_CONTATO = re.compile(r"\b(solicitante|requerente|contato|telefone|fone|celular|whatsapp)\s*:(?!\s*\[)", re.I)
 _NUMERO_DE_CASA = (_NUMERO_COM_ROTULO, _CASA_NUMERO, _LOGRADOURO_NUMERO)
 

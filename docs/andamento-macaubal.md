@@ -124,3 +124,60 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   - Medida nos 129 pedidos: (a) regra atual (nome logo depois de "bairro"): 1 pedido; (b) nome em qualquer parte da
     ementa: 13, dos quais ~4 são falsos (Rua Carmo Buissa, Vicinal Labib Buissa); ~9 reais (7%).
   - Nada mudou no código; `slf/bairros.yaml` segue vazio até o Ruan decidir.
+
+## Fase 5: conferência nas fontes, exportação pública, build e revisão visual
+
+- Feito (18/12/2026):
+  - Conferência dos números nas fontes ao vivo:
+    - Emendas (Transferegov): `GET https://api.transferegov.gestao.gov.br/transferenciasespeciais/plano_acao_especial?cnpj_beneficiario_plano_acao=eq.51848943000100`
+      → 200, 2 planos: id 11408 (2021, Renata Abreu, investimento 150.000,00, custeio 0) e id
+      19355 (2022, Renata Abreu, investimento 50.000,00, custeio 0); total 200.000,00. Igual a
+      `core.plano_acao`/`core.emenda` (2021/37460005 = 150.000,00; 2022/37460003 = 50.000,00) e a
+      `site/data/emendas.json` (indicado = transferido = 200.000,00).
+    - TCE-SP (janeiro/2025): `GET https://transparencia.tce.sp.gov.br/api/json/despesas/macaubal/2025/1`
+      → 200, 1.532 linhas; `Valor Pago` por órgão: Prefeitura 2.167.617,05; Câmara 71.851,75; Fundo
+      Municipal de Seguridade Social 400.815,97. Igual a `core.despesa_mes` 2025-01 (516282 =
+      2.167.617,05; 247022 = 71.851,75; 400645 = 400.815,97).
+    - SICONFI (RGF 3º quadrimestre/2025): `GET https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2025&in_periodicidade=Q&nr_periodo=3&co_tipo_demonstrativo=RGF&co_poder=E&id_ente=3528106`
+      → 200, 418 itens; RCL 48.047.360,21; RCL ajustada 48.047.360,21; Despesa com Pessoal
+      21.237.767,86 (44,2% da RCL ajustada); limites de alerta 48,6% (23.351.017,06), prudencial
+      51,3% (24.648.295,78) e máximo 54% (25.945.574,51). Igual a `core.limite_pessoal` 2025/3,
+      `site/data/contas.json` e `site/data/inicio.json` (`folha`).
+  - Pessoa física (D56): na revisão dos fornecedores apareceu um nome de pessoa como PJ sem CPF no
+    nome; a causa era a raiz do CNPJ do MEI separada por espaços ("12 345 678 FULANO"), formato que
+    o TCE-SP usa e que as regras D40/D44/D55 não cobriam. `eh_pessoa_fisica` e `_MEI_NOVO` passam a
+    cobrir o formato; 33 documentos (613 linhas de `staging.tce_operacao`) passaram a pessoa física.
+    `uv run slf atualizar`: `core.fornecedor` 1.546 linhas (0 PF; eram 1.578), `core.credor_ano` com
+    248 documentos de pessoa física e nenhum fornecedor restante com raiz espaçada. Testes novos em
+    `tests/test_tce_sp.py` e `tests/test_privacidade.py`; D56 em `docs/decisoes.md`.
+  - Exportação e conferência: `uv run slf exportar --modo publico --saida site/data` →
+    `fornecedores 1546, fotos 1, parlamentares 1, raiz 10, rastro 2, vereadores 13`;
+    `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em site/data."
+  - Build estático: em `front/` com Node v24.15.0 (`.nvmrc`), `npm run build:estatico`
+    (`tsc --noEmit && vite build --mode estatico`) ok, 41 módulos, gerando `site/index.html` e
+    `site/assets/`. O build esvazia `site/` (`emptyOutDir`): depois dele é preciso rodar
+    `uv run slf exportar --modo publico --saida site/data` de novo antes de servir ou conferir.
+  - Revisão visual em 360 px (Chrome headless via CDP, viewport 360×740, mobile, `prefers-color-scheme`
+    claro e escuro): 20 estados × 2 temas = 40 capturas de página inteira sem rolagem lateral
+    (`scrollW = 360`, `overflow = 0` em todos). Os únicos cortes com reticências são 2 nomes longos
+    no cartão "Quem mais recebeu" do Início (`ELEKTRO ELETRICIDADES E SER...`,
+    `JCEL EMPREENDIMENTOS EM S...`), previstos no CSS `.barras-valor .nome`. Os vazios sempre
+    explicam o motivo ("Sem pedidos com bairro.", "Nenhum pedido com bairro identificado.", "Nenhum
+    sinal revisado aqui ainda: os sinais só aparecem depois de revisados.", "Sem contrato no PNCP.",
+    "Ninguém com esse nome.") e os números nas telas batem com os conferidos nas fontes.
+  - Tema: em Fontes, "Claro", "Escuro" e "Do aparelho" trocam `data-theme` e o fundo, persistem no
+    `localStorage` após reload e não criam rolagem lateral (conferido com script CDP; o estado
+    "sistema" segue o `prefers-color-scheme`).
+  - Testes e lint: `uv run pytest -q` → 228 passed; `uv run ruff check .` → All checks passed!.
+  - Nada publicado, sem push.
+- Observações de dados de Macaubal (sem mudar desenho; D50/D51):
+  1. Contas e Início mostram só "Sem função": o TCE-SP não traz função orçamentária (limitação já
+     registrada na Fase 2).
+  2. Em Fichas/Fornecedores a ordem padrão "Maior contratado (PNCP)" mostra R$ 0,00 para todos
+     porque o PNCP de Macaubal tem 0 contratos; o desempate cai na ordem do id e cada cartão mostra o
+     pago no TCE-SP. Comportamento existente, não alterado.
+  3. As descrições das regras em Sinais são limitadas a 3 linhas (`.limiar`), mas cada uma é link
+     para a regra completa.
+  4. O fornecedor pessoa física que aparecia como PJ sem CPF no nome saiu do export público com a
+     D56; as demais pessoas físicas do TCE-SP continuam fora do ranking de fornecedores.
+- Travou: nada.

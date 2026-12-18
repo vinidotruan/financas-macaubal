@@ -1323,6 +1323,31 @@ formatos já cobertos de PNCP e TCE-RS (D40, D44).
 
 ---
 
+### D56 · TCE-SP: raiz do CNPJ do MEI separada por espaços conta como pessoa física · 18/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** O TCE-SP também manda a raiz do CNPJ do MEI/empresário individual separada por
+espaços no lugar dos pontos ("12 345 678 FULANO DE TAL"), formato que `eh_pessoa_fisica` e
+`_MEI_NOVO` não reconheciam. No export público esses nomes saíam como empresa. Nos dados locais de
+18/12/2026, 1.069 linhas de `staging.tce_operacao` (75 nomes, 68 documentos) usavam raiz com espaço
+ou ponto, e 33 documentos (613 linhas) ainda não eram pessoa física pela regra anterior.
+
+**Decisão.** `eh_pessoa_fisica` (`slf/core.sql`) e `_MEI_NOVO` (`slf/sensivel.py`) passam a aceitar
+a raiz do CNPJ com espaços, pontos ou sem separador ("12 345 678 FULANO", "12.345.678 FULANO",
+"12345678 FULANO"), desde que venha nome depois. É a mesma regra de MEI das D40, D44 e D55, aplicada
+a todas as fontes; CNPJ de 14 dígitos e valores não casam.
+
+**Onde está.** `slf/core.sql`, `slf/sensivel.py`, `tests/test_tce_sp.py::test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica`
+e `tests/test_privacidade.py::test_conferir_acha_mei_com_raiz_separada_por_espacos`.
+
+**Conferência (18/12/2026).** `uv run slf atualizar`: `core.fornecedor` fica com 1.546 linhas
+(0 pessoas físicas; eram 1.578) e `core.credor_ano` com 248 documentos de pessoa física, sem
+nenhum fornecedor restante com raiz espaçada. `uv run slf exportar --modo publico --saida site/data`
+→ `fornecedores 1546`; `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em
+site/data."; `uv run pytest -q` (228 testes) e `uv run ruff check .` passam. Build e revisão visual
+de 360 px repetidos depois (Fase 5).
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os
