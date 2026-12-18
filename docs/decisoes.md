@@ -1339,12 +1339,45 @@ a todas as fontes; CNPJ de 14 dígitos e valores não casam.
 **Onde está.** `slf/core.sql`, `slf/sensivel.py`, `tests/test_tce_sp.py::test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica`
 e `tests/test_privacidade.py::test_conferir_acha_mei_com_raiz_separada_por_espacos`.
 
-**Conferência (18/12/2026).** `uv run slf atualizar`: `core.fornecedor` fica com 1.546 linhas
-(0 pessoas físicas; eram 1.578) e `core.credor_ano` com 248 documentos de pessoa física, sem
-nenhum fornecedor restante com raiz espaçada. `uv run slf exportar --modo publico --saida site/data`
-→ `fornecedores 1546`; `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em
-site/data."; `uv run pytest -q` (228 testes) e `uv run ruff check .` passam. Build e revisão visual
-de 360 px repetidos depois (Fase 5).
+**Conferência (18/12/2026).** `uv run slf atualizar` com a D56 sozinha deixou `core.fornecedor`
+com 1.546 linhas (0 pessoas físicas; eram 1.578) e `core.credor_ano` com 248 documentos de pessoa
+física, mas 17 documentos de pessoa física ainda estavam em `fornecedores.json` como empresa (nome
+com raiz/CNPJ/documento no fim, fora do alcance da D56). A afirmação inicial de que não restava
+fornecedor com raiz no nome estava errada; a D57 corrige a regra, o export passa a 1.529
+fornecedores e `uv run slf conferir --pasta site/data` acusa 0 desses casos. `uv run pytest -q`
+(236 testes) e `uv run ruff check .` passam. Build e revisão visual de 360 px repetidos depois
+(Fase 5 e D57).
+
+---
+
+### D57 · TCE-SP: raiz/CNPJ/documento no fim do nome conta como pessoa física e `conferir` pega os casos · 18/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** A revisão independente da Fase 5 apontou que 17 pessoas físicas ainda apareciam como
+empresa em `site/data/fornecedores.json` público (com nome e documento): 11 com a raiz do CNPJ no
+fim ("FULANO DE TAL 12.345.678", duas com espaços "12 345 678"), 1 com o CNPJ inteiro de 14 dígitos
+no fim, 4 com documento de 10 a 12 dígitos que não é CPF válido (provável RG/título) e 1 com esse
+documento no fim em linha do TCE-SP. A D56 só cobria a raiz na frente, com espaços; `slf conferir`
+também não acusava esses formatos.
+
+**Decisão.** `eh_pessoa_fisica` (`slf/core.sql`) passa a reconhecer, além dos formatos anteriores,
+a raiz do CNPJ no fim (com ponto ou espaço), o CNPJ inteiro de 14 dígitos no fim (com ou sem
+pontuação) e documento de 9 a 12 dígitos no fim do nome (11 dígitos já era CPF pela regra da D44;
+9, 10 e 12 dígitos são provavelmente RG/título). `slf/sensivel.py` amplia `_MEI_NOVO` para a raiz
+no fim e o CNPJ inteiro no fim e cria a regra "documento de pessoa no fim do nome" no `conferir`
+para 9, 10 e 12 dígitos. CNPJ de empresa longe do fim, número de 2 dígitos e valores não casam.
+
+**Onde está.** `slf/core.sql`, `slf/sensivel.py`, `tests/test_tce_sp.py::test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica`
+e `tests/test_privacidade.py::test_conferir_acha_mei_e_documento_no_fim_do_nome`; verificação no
+export público pelos ids dos 17 documentos (nenhum permanece).
+
+**Conferência (18/12/2026).** `uv run slf atualizar`: `core.fornecedor` 1.529 linhas (0 PF; eram
+1.546 com D56, 1.578 antes dela), `core.credor_ano` com 265 documentos de pessoa física (eram 248),
+`core.despesa` com 8.291 linhas/ R$ 34.718.136,58 em pessoa física (total 57.123 linhas/ R$ 238.272.502,88).
+`uv run slf exportar --modo publico --saida site/data` → `fornecedores 1529, fotos 1, parlamentares 1, raiz 10, rastro 2, vereadores 13`;
+`uv run slf conferir --pasta site/data` → "Nada parece dado sensível em site/data."; nenhum dos 17
+ids aparece no `fornecedores.json`. `uv run pytest -q` → 236 passed; `uv run ruff check .` → All
+checks passed!. Revisão de 360 px repetida: 40 estados, `scrollW = 360`, `overflow = 0`, só os 2
+cortes previstos no Início. Sem push.
 
 ---
 

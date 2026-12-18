@@ -114,8 +114,15 @@ def limpar_pedido(texto: str | None) -> str | None:
 # e nomes viram iniciais) e uma chave: o sha1 do texto, usada na lista de falsos positivos liberados.
 
 _CPF_INTEIRO = _CPF
-# A raiz do CNPJ do MEI pode vir com pontos, sem separador ou com espaços ("12 345 678 FULANO", do TCE-SP).
-_MEI_NOVO = re.compile(r"^\s*\d{2}[ .]?\d{3}[ .]?\d{3}\s+[^\d\s]")
+# A raiz do CNPJ do MEI pode vir com pontos, sem separador ou com espaços ("12 345 678 FULANO", do TCE-SP)
+# e também no fim do nome, junto com o CNPJ inteiro ou um documento de 9 a 12 dígitos (D56, D57).
+_MEI_NOVO = (
+    re.compile(r"^\s*\d{2}[ .]?\d{3}[ .]?\d{3}\s+[^\d\s]"),
+    re.compile(r"[A-Za-zÀ-ÿ]\s+\d{2}[ .]\d{3}[ .]\d{3}\s*$"),
+    re.compile(r"[A-Za-zÀ-ÿ]\s+\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\s*$"),
+)
+# 11 dígitos no fim já são "CPF inteiro"; aqui ficam os documentos de 9, 10 ou 12 dígitos (RG/título).
+_DOCUMENTO_NO_FIM = re.compile(r"[A-Za-zÀ-ÿ]\s+(?:\d{9,10}|\d{12})\s*$")
 _ROTULO_CONTATO = re.compile(r"\b(solicitante|requerente|contato|telefone|fone|celular|whatsapp)\s*:(?!\s*\[)", re.I)
 _NUMERO_DE_CASA = (_NUMERO_COM_ROTULO, _CASA_NUMERO, _LOGRADOURO_NUMERO)
 
@@ -143,9 +150,14 @@ def _regras(texto: str, caminho: str):
     m = _CPF_MASCARADO.search(texto)
     if m:
         yield "CPF mascarado", m
-    m = _MEI_NOVO.search(texto)
+    for rx in _MEI_NOVO:
+        m = rx.search(texto)
+        if m:
+            yield "MEI com o nome do dono", m
+            break
+    m = _DOCUMENTO_NO_FIM.search(texto)
     if m:
-        yield "MEI com o nome do dono", m
+        yield "documento de pessoa no fim do nome", m
     m = _ROTULO_CONTATO.search(texto)
     if m:
         yield "contato de quem pediu", m

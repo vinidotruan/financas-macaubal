@@ -125,6 +125,28 @@ def test_conferir_acha_mei_com_raiz_separada_por_espacos(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("nome, regra", [
+    ("FULANA EXEMPLO 12.345.678", "MEI com o nome do dono"),         # raiz no fim com pontos (D57)
+    ("FULANA EXEMPLO 12 345 678", "MEI com o nome do dono"),         # raiz no fim com espaços
+    ("FULANA EXEMPLO 12345678000190", "MEI com o nome do dono"),     # CNPJ inteiro no fim
+    ("FULANA EXEMPLO 12.345.678/0001-90", "MEI com o nome do dono"), # CNPJ inteiro pontuado no fim
+    ("FULANA EXEMPLO 1234567890", "documento de pessoa no fim do nome"),
+    ("FULANA EXEMPLO 123456789", "documento de pessoa no fim do nome"),
+    ("FULANA EXEMPLO 123456789012", "documento de pessoa no fim do nome"),
+])
+def test_conferir_acha_mei_e_documento_no_fim_do_nome(tmp_path, nome, regra):
+    _gravar(tmp_path, "fornecedores.json", [{"nome": nome}])
+    achados = conferir(tmp_path)
+    assert [(a.arquivo, a.caminho, a.regra) for a in achados] == [
+        ("fornecedores.json", "[0].nome", regra)
+    ]
+
+
+def test_conferir_nao_confunde_valor_com_raiz_no_fim(tmp_path):
+    _gravar(tmp_path, "resumo.json", {"texto": "Foram pagos R$ 12.345.678"})
+    assert conferir(tmp_path) == []
+
+
 def test_relatorio_da_conferencia_nao_espalha_o_dado(tmp_path):
     # o relatório vai para o log do GitHub, que é público
     _exemplo(tmp_path)

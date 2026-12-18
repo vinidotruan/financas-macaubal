@@ -222,12 +222,21 @@ def test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica(banco_sp):
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL - 123.456.789-01')")[0][0] is True
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL CPF 123.456.789-01')")[0][0] is True
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 12345678901')")[0][0] is True
-    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'EMPRESA EXEMPLO LTDA 12345678000190')")[0][0] is False
     # e manda a raiz do CNPJ do MEI com espaços no lugar dos pontos (D56)
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', '12 345 678 FULANO DE TAL')")[0][0] is True
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', '12.345.678 FULANO DE TAL')")[0][0] is True
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', '12345678 FULANO DE TAL')")[0][0] is True
     assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'EMPRESA EXEMPLO LTDA')")[0][0] is False
+    # e documento no fim do nome: raiz, CNPJ inteiro ou 9 a 12 dígitos que não são CPF (D57)
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 12.345.678')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 12 345 678')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 12345678000190')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 1234567890')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 123456789')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 123456789012')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'CONSTRUTORA EXEMPLO LTDA 99')")[0][0] is False
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', '12345678000190')")[0][0] is False
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'EMPRESA EXEMPLO LTDA 12345678')")[0][0] is False
 
 
 def test_consultas_usam_o_tce_sp_sem_tce_rs(banco_sp):

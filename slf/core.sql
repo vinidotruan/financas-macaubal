@@ -4,15 +4,20 @@ create or replace macro d(x) as try_cast(left(cast(x as varchar), 10) as date);
 create or replace macro n(x) as coalesce(try_cast(x as double), 0);
 -- Pessoa física, inclusive MEI e empresário individual, que as fontes mandam como PJ mas com o nome do
 -- dono. Formato antigo: CPF no fim ("FULANO DE TAL 12345678901"). Formato da Receita desde 2023: raiz do
--- CNPJ na frente ("12.345.678 FULANO DE TAL"). O TCE-SP também manda o CPF do titular no fim do nome
--- de PJ ("FULANO DE TAL - 123.456.789-01" ou "FULANO DE TAL CPF 123.456.789-01": pessoa física por
--- precaução, como no PNCP e no TCE-RS) e a raiz do CNPJ do MEI separada por espaços ("12 345 678
--- FULANO DE TAL") (D40, D44, D55, D56).
+-- CNPJ na frente ("12.345.678 FULANO DE TAL") ou no fim ("FULANO DE TAL 12.345.678", com ponto ou
+-- espaço, "FULANO DE TAL 12 345 678"), CNPJ inteiro no fim ("FULANO DE TAL 12345678000190") e documento
+-- de 9 a 12 dígitos no fim que não é CPF ("FULANO DE TAL 1234567890", provável RG/título). O TCE-SP
+-- também manda o CPF do titular no fim do nome de PJ ("FULANO DE TAL - 123.456.789-01" ou
+-- "FULANO DE TAL CPF 123.456.789-01": pessoa física por precaução, como no PNCP e no TCE-RS) e a raiz
+-- do CNPJ do MEI separada por espaços ("12 345 678 FULANO DE TAL") (D40, D44, D55, D56, D57).
 create or replace macro eh_pessoa_fisica(tipo, nome) as
   coalesce(tipo = 'PF'
            or regexp_matches(coalesce(nome, ''), '(^|[^0-9])[0-9]{11}\s*$')
            or regexp_matches(coalesce(nome, ''), '(^|[^0-9A-Za-z])[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}([^0-9A-Za-z]|$)')
-           or regexp_matches(coalesce(nome, ''), '^\s*[0-9]{2}[ .]?[0-9]{3}[ .]?[0-9]{3}\s+[^0-9\s]'),
+           or regexp_matches(coalesce(nome, ''), '^\s*[0-9]{2}[ .]?[0-9]{3}[ .]?[0-9]{3}\s+[^0-9\s]')
+           or regexp_matches(coalesce(nome, ''), '[A-Za-zÀ-ÿ][ .-]+[0-9]{2}[ .][0-9]{3}[ .][0-9]{3}\s*$')
+           or regexp_matches(coalesce(nome, ''), '[A-Za-zÀ-ÿ][ .-]+[0-9]{2}\.?[0-9]{3}\.?[0-9]{3}/?[0-9]{4}-?[0-9]{2}\s*$')
+           or regexp_matches(coalesce(nome, ''), '[A-Za-zÀ-ÿ][ .-]+[0-9]{9,12}\s*$'),
            false);
 create or replace macro so_digitos(x) as regexp_replace(cast(x as varchar), '[^0-9]', '', 'g');
 -- Funções do orçamento citadas no plano, sem o código: "10-Saúde / 302-Assistência Hospitalar" vira

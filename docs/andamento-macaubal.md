@@ -143,16 +143,20 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
       21.237.767,86 (44,2% da RCL ajustada); limites de alerta 48,6% (23.351.017,06), prudencial
       51,3% (24.648.295,78) e máximo 54% (25.945.574,51). Igual a `core.limite_pessoal` 2025/3,
       `site/data/contas.json` e `site/data/inicio.json` (`folha`).
-  - Pessoa física (D56): na revisão dos fornecedores apareceu um nome de pessoa como PJ sem CPF no
-    nome; a causa era a raiz do CNPJ do MEI separada por espaços ("12 345 678 FULANO"), formato que
-    o TCE-SP usa e que as regras D40/D44/D55 não cobriam. `eh_pessoa_fisica` e `_MEI_NOVO` passam a
-    cobrir o formato; 33 documentos (613 linhas de `staging.tce_operacao`) passaram a pessoa física.
-    `uv run slf atualizar`: `core.fornecedor` 1.546 linhas (0 PF; eram 1.578), `core.credor_ano` com
-    248 documentos de pessoa física e nenhum fornecedor restante com raiz espaçada. Testes novos em
-    `tests/test_tce_sp.py` e `tests/test_privacidade.py`; D56 em `docs/decisoes.md`.
+  - Pessoa física (D56 + D57): a revisão independente mostrou que a D56 só cobria a raiz do CNPJ do
+    MEI separada por espaços na frente do nome ("12 345 678 FULANO"); 17 pessoas físicas ainda
+    saíam como empresa no export público com raiz no fim ("FULANO DE TAL 12.345.678" ou "12 345 678"),
+    CNPJ inteiro no fim ou documento de 10 a 12 dígitos não-CPF no fim. A D57 amplia
+    `eh_pessoa_fisica` e `_MEI_NOVO` (raiz no fim, CNPJ de 14 dígitos no fim, documento de 9 a 12
+    dígitos no fim) e `slf conferir` passa a acusar esses formatos. `uv run slf atualizar`:
+    `core.fornecedor` 1.529 linhas (0 PF; eram 1.546 com D56), `core.credor_ano` com 265
+    documentos de pessoa física, `core.despesa` com 8.291 linhas/ R$ 34.718.136,58 em PF. Testes
+    novos em `tests/test_tce_sp.py` e `tests/test_privacidade.py`; D56 corrigida e D57 em
+    `docs/decisoes.md`.
   - Exportação e conferência: `uv run slf exportar --modo publico --saida site/data` →
-    `fornecedores 1546, fotos 1, parlamentares 1, raiz 10, rastro 2, vereadores 13`;
-    `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em site/data."
+    `fornecedores 1529, fotos 1, parlamentares 1, raiz 10, rastro 2, vereadores 13`;
+    `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em site/data."; os 17 ids
+    apontados pela revisão não aparecem no `fornecedores.json`.
   - Build estático: em `front/` com Node v24.15.0 (`.nvmrc`), `npm run build:estatico`
     (`tsc --noEmit && vite build --mode estatico`) ok, 41 módulos, gerando `site/index.html` e
     `site/assets/`. O build esvazia `site/` (`emptyOutDir`): depois dele é preciso rodar
@@ -168,7 +172,7 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   - Tema: em Fontes, "Claro", "Escuro" e "Do aparelho" trocam `data-theme` e o fundo, persistem no
     `localStorage` após reload e não criam rolagem lateral (conferido com script CDP; o estado
     "sistema" segue o `prefers-color-scheme`).
-  - Testes e lint: `uv run pytest -q` → 228 passed; `uv run ruff check .` → All checks passed!.
+  - Testes e lint: `uv run pytest -q` → 236 passed; `uv run ruff check .` → All checks passed!.
   - Nada publicado, sem push.
 - Observações de dados de Macaubal (sem mudar desenho; D50/D51):
   1. Contas e Início mostram só "Sem função": o TCE-SP não traz função orçamentária (limitação já
@@ -178,6 +182,10 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
      pago no TCE-SP. Comportamento existente, não alterado.
   3. As descrições das regras em Sinais são limitadas a 3 linhas (`.limiar`), mas cada uma é link
      para a regra completa.
-  4. O fornecedor pessoa física que aparecia como PJ sem CPF no nome saiu do export público com a
-     D56; as demais pessoas físicas do TCE-SP continuam fora do ranking de fornecedores.
+  4. As pessoas físicas do TCE-SP saem do ranking de fornecedores com as regras D56/D57; os 17
+     casos apontados pela revisão (raiz/CNPJ/documento no fim) saíram do export público.
+  5. Nomes terminando em "- ME", "MEI" ou "EPP" (revisão citou 212 nomes "NOME-ME") seguem como
+     empresa: não há regra para isso e o sufixo é empresarial, não documento de pessoa.
+  6. Em Contas a frase "pagou R$ 46,99 mi em Sem função" fica estranha porque o TCE-SP não traz
+     função orçamentária; mantida sem mudar o desenho (D50/D51).
 - Travou: nada.
