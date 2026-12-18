@@ -1200,6 +1200,64 @@ arquivos de fevereiro e novembro, com data de janeiro, que somam zero.
 
 ---
 
+### D53 · Câmara de Macaubal: portal Instar, listagem HTML paginada · 17/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** A Câmara de Macaubal (SP) não usa Legiflow nem SAPL; o site é o portal Instar Tecnologia
+(`https://camaramacaubal.sp.gov.br/`), cujo `robots.txt` proíbe `/arquivos/`, `/editais/`,
+`/fotos/`, `/publicos/`, `/uploads/`, `/portal/download/` e `/imgeditor/`. O JSON de "dados abertos"
+do próprio portal (`/portal/dados-abertos/proposicoes/{ano}`) é incompleto: sem id, autor e data,
+com linhas repetidas. A listagem pública paginada (`/portal/proposicoes`, 12 páginas de 50) traz id,
+tipo, número, data, situação, ementa e autores de todas as 561 proposições.
+
+**Decisão.** Um coletor novo, `slf/coletores/camara_instar.py`, ativado por `camara.sistema: instar`
+em `config/ente.yaml` (dispatcher em `slf/coletores/camara.py`); a fonte continua chamada `camara`.
+Só lê `/portal/...`: a página 1 em `/portal/proposicoes` e as demais em
+`/portal/proposicoes/{pagina}/0/.../0`; cada página vira HTML imutável em `paginas/proposicoes-NN.html`
+com manifest. Vereadores vêm de `/portal/vereadores/carregar/31/` (2021–2024) e `/32/` (2025–2028);
+comissões de `/portal/comissoes`. Nada de foto nem arquivo bloqueado pelo robots.
+
+- **Número e ano.** O número são os dígitos iniciais do campo Número (`5A/2023` vira 5,
+  `7LEG/2024` vira 7); quando o campo é `-`, só para Indicação/Pedido de Providência o número sai do
+  título (`INDICAÇÃO Nº 25`). O ano vem do denominador `N/ANO` quando existe; senão da data. Isso
+  evita que um erro de digitação de data mude o ano de uma proposição.
+- **Autores.** O campo Autor repete `Nome (Autor)`; a comissão indicada na ementa não vira autora.
+  O partido do vereador vem do mandato do ano da proposição (31 até 2024, 32 depois), o que resolve
+  os dois vereadores reeleitos que trocaram de partido/cargo. Nome sem correspondência no mandato
+  procura no outro mandato. Indicação antiga sem autor fica sem autor (não se inventa).
+- **Ids internos.** Vereador mantém o id público do portal. Comissão usa `9_000_000 + id` público,
+  Executivo `9_100_000` e Mesa Diretora `9_100_001`, para não colidir com ids de vereador; esses ids
+  nunca são apresentados como id da fonte.
+- **Tramitação.** A situação é a da listagem (`Encaminhado`, ou nula quando `-`); o portal não dá a
+  data da mudança, então `situacao_data` e `data` ficam nulas e `verificado_em` é a data da coleta.
+  Uma linha em `tramitacoes` por proposição com situação.
+- **Pedidos.** Só `Indicação` entra em `core.pedido` (`Pedido de Providência` não existe no Instar).
+  `destinatario` e `updated_at` ficam nulos; `url` aponta para `/portal/proposicao/{id}`.
+- **Bairros e fotos.** O portal não publica lista oficial de bairros: `bairros.json`,
+  `proposicao_bairro.json` e `core.bairro` ficam vazios. Fotos não são baixadas (`/fotos/` proibido).
+- **Volume.** A coleta falha e mantém a anterior se a listagem vier sem proposições, se um ano
+  desaparecer ou se a contagem cair à metade; se o total declarado na página diferir dos ids
+  distintos, registra aviso.
+
+**O que ficou de fora.** Bairro de cada pedido (não há lista oficial), data da situação, data de
+atualização, destinatário, fotos e o detalhe de cada proposição (não é baixado). Como a Câmara de
+Macaubal não tem sistema com API de bairro, a aba Pedidos mostra os totais por tema e autor, sem mapa
+por bairro, até existir fonte oficial de bairros.
+
+**Onde está.** `slf/coletores/camara_instar.py`; dispatcher em `slf/coletores/camara.py`;
+`config/ente.yaml` (`camara: {sistema: instar, site: https://camaramacaubal.sp.gov.br}`); testes em
+`tests/test_camara_instar.py` com fixtures em `tests/fixtures/camara_instar/` e rota fake no
+`tests/conftest.py`; linha de Instar em `docs/replicar.md`.
+
+**Conferência (17/12/2026).** Coleta local `data/raw/camara/2026-12-17T221132`: 12 páginas, 561
+proposições distintas (a página declara 561). Por tipo: 381 PL, 129 IND, 23 MOC, 22 REQ, 3 PRC, 3 PRE.
+Indicações por ano: 25 em 2021, 15 em 2022, 17 em 2023, 5 em 2024, 39 em 2025 e 28 em 2026 (bate com
+a contagem independente no HTML). `core.proposicao` 561, `core.pedido` 129, `core.pedido_autor` 104
+(25 indicações antigas sem autor), `core.vereador` 22, `core.bairro` 0; 90 pedidos com situação
+`Encaminhado`. API `/api/pedidos` respondeu 129 e `uv run pytest -q` (226 testes) e
+`uv run ruff check .` passaram.
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os

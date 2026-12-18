@@ -57,3 +57,32 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
 - Próximo: fase 3 (Câmara de Macaubal: `https://camaramacaubal.sp.gov.br/portal/proposicoes`, sistema
   ainda a confirmar). Nada publicado: painel não acessível publicamente; só local com `uv run slf servir`.
 - Travou: nada.
+
+## Fase 3: Câmara de Macaubal (pedidos)
+
+- Feito (17/12/2026):
+  - O portal da Câmara é **Instar** (`https://camaramacaubal.sp.gov.br`), não Legiflow/SAPL. O JSON
+    `/portal/dados-abertos/proposicoes/{ano}` é incompleto (sem id, autor ou data, com repetições);
+    a fonte é a listagem HTML pública paginada em `/portal/proposicoes` (12 páginas de 50).
+  - `slf/coletores/camara_instar.py`: coletor novo (D53). Lê só `/portal/...`, respeitando o
+    `robots.txt` (que proíbe `/fotos/`, `/arquivos/`, `/editais/`, `/publicos/`, `/uploads/`,
+    `/portal/download/`, `/imgeditor/`). Guarda o HTML bruto de cada página, dos mandatos 31 e 32 e
+    das comissões em `data/raw/camara/2026-12-17T221132`. `slf/coletores/camara.py` escolhe o
+    coletor por `camara.sistema: instar`; `config/ente.yaml` ganhou a seção da Câmara de Macaubal.
+  - Regras: número e ano extraídos do campo Número ou (`-`) do título (só Indicação); autor pelo
+    nome com o partido/cargo do mandato do ano da proposição; Autores repetem `Nome (Autor)`;
+    comissão usa id interno `9_000_000 + id`, Executivo `9_100_000`, Mesa `9_100_001`; situação é a
+    da listagem sem data de mudança (`situacao_data` nula, `verificado_em` = data da coleta).
+  - Coleta real: 561 proposições (381 PL, 129 IND, 23 MOC, 22 REQ, 3 PRC, 3 PRE), 12 páginas, 561
+    confirmadas no HTML e no total declarado. `uv run slf atualizar` montou `data/slf.duckdb`:
+    `core.proposicao` 561, `core.pedido` 129 (25 em 2021, 15 em 2022, 17 em 2023, 5 em 2024, 39 em
+    2025, 28 em 2026), `core.pedido_autor` 104 (25 indicações antigas sem autor no portal),
+    `core.vereador` 22, `core.bairro` 0. API `/api/pedidos` respondeu 129 com por_tema/por_vereador
+    e a aba Pedidos abriu em `uv run slf servir` (servidor local encerrado depois).
+  - Limitações: bairros vazios (não há lista oficial no portal); sem data da situação,
+    atualização, destinatário, fotos ou detalhe de cada proposição.
+  - Testes em `tests/test_camara_instar.py` com fixtures em `tests/fixtures/camara_instar/` e rota
+    fake no `tests/conftest.py`; `uv run pytest -q` (226 testes) e `uv run ruff check .` passando.
+  - Documentação: D53 em `docs/decisoes.md`; linha de Instar em `docs/replicar.md`.
+  - Nada publicado, sem push; fase 4 não iniciada.
+- Travou: nada.

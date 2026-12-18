@@ -7,13 +7,13 @@ inicio: 2021-01-01         # um ano antes de São Leopoldo: as duas emendas Pix 
 # fuso da cidade: a hora das coletas e a data de referência seguem ele, não o UTC do GitHub
 fuso: America/Sao_Paulo
 
-# Câmara de Vereadores: pedidos de providência e indicações, pelo JSON que o site da Câmara usa.
-# Macaubal: sistema da Câmara ainda não confirmado (fase 3). Seção deixada de fora para não herdar
-# a Câmara de São Leopoldo (Legiflow).
-# camara:
-#   sistema: legiflow
-#   api: https://api.<dominio da camara>
-#   site: https://www.<dominio da camara>
+# Câmara de Vereadores: pedidos de providência e indicações, pelo portal Instar (D53).
+# Macaubal usa Instar Tecnologia, sistema 3.5.8 em 17/12/2026; a seção `camara` escolhe o coletor
+# `camara_instar` em `slf/coletores/camara.py`. Não há API completa: o coletor lê a listagem HTML
+# pública paginada, os vereadores por mandato e as comissões. O JSON de dados abertos é incompleto.
+camara:
+  sistema: instar
+  site: https://camaramacaubal.sp.gov.br
 
 # Órgãos cujas compras entram no PNCP. CNPJs conferidos em 17/12/2026 no cadastro do PNCP
 # (/api/pncp/v1/orgaos/{cnpj}/unidades): todas as unidades ficam em Macaubal (SP).

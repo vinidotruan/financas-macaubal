@@ -170,6 +170,26 @@ def _tce(caminho: str) -> httpx.Response:
     return httpx.Response(200, content=saida.getvalue(), headers={"Content-Type": "application/zip"})
 
 
+def _camara_instar(caminho: str) -> httpx.Response:
+    """Portal Instar: páginas HTML paginadas, vereadores por mandato e comissões."""
+    mapa = {
+        "/portal/proposicoes": "proposicoes_1.html",
+        "/portal/vereadores/carregar/31/": "vereadores_31.html",
+        "/portal/vereadores/carregar/32/": "vereadores_32.html",
+        "/portal/comissoes": "comissoes.html",
+        "/portal/comissoes/mandato/31": "comissoes.html",
+    }
+    if caminho in mapa:
+        arq = FIXTURES / "camara_instar" / mapa[caminho]
+    else:
+        m = re.fullmatch(r"/portal/proposicoes/(\d+)/0(?:/0)*", caminho)
+        arq = FIXTURES / "camara_instar" / f"proposicoes_{m[1]}.html" if m else None
+    if not arq or not arq.exists():
+        return httpx.Response(404)
+    return httpx.Response(200, content=arq.read_bytes(),
+                         headers={"Content-Type": "text/html; charset=utf-8"})
+
+
 def responder(request: httpx.Request) -> httpx.Response:
     caminho, params = request.url.path, dict(request.url.params)
     if request.url.host == "dados.tce.rs.gov.br":
@@ -191,6 +211,8 @@ def responder(request: httpx.Request) -> httpx.Response:
         return httpx.Response(404)
     if request.url.host == "api.camara.exemplo":
         return _camara(caminho, params)
+    if request.url.host == "camara.macaubal.exemplo":
+        return _camara_instar(caminho)
     if request.url.host in ("dadosabertos.camara.leg.br", "legis.senado.leg.br"):
         return _congresso(request.url.host, caminho, params)
     if caminho.startswith("/transferenciasespeciais/"):

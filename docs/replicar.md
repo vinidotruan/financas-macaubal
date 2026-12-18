@@ -98,8 +98,10 @@ Aqui o endereço muda, mas o jeito de procurar é o mesmo:
 - **Câmara.** Muitas câmaras usam o SAPL, da Interlegis, que tem API aberta padrão
   (`/api/materia/materialegislativa/`). São Leopoldo usa o Legiflow: o site busca as proposições em
   `https://api.<dominio da camara>/proposicoes`, com filtros `ano`, `id_bairro`, `limit` e `offset`, e o
-  cadastro dos vereadores, com o cargo, em `/parlamentares`. Se a sua Câmara só publica PDF, os pedidos
-  entram por `inbox/`.
+  cadastro dos vereadores, com o cargo, em `/parlamentares`. Outras usam o portal Instar
+  (Macaubal): a listagem pública paginada `/portal/proposicoes` traz id, tipo, número, data,
+  situação, ementa e autores; os vereadores vêm de `/portal/vereadores/carregar/{mandato}/` e as
+  comissões de `/portal/comissoes` (D53). Se a sua Câmara só publica PDF, os pedidos entram por `inbox/`.
 
 ### 5. O que não muda
 

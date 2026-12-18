@@ -164,6 +164,11 @@ def _conferir_volume(proposicoes: list) -> None:
 def coletar() -> Coleta | None:
     cfg = ente()
     camara = cfg.get("camara") or {}
+    if camara.get("sistema") == "instar":
+        # cidades cuja Câmara usa o portal Instar (Macaubal, D53): coletor próprio, mesma fonte "camara"
+        from . import camara_instar
+
+        return camara_instar.coletar()
     if camara.get("sistema") != "legiflow" or not camara.get("api"):
         print("  camara: sem configuração de Câmara com Legiflow em config/ente.yaml, pulando")
         return None
