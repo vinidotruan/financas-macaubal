@@ -1303,6 +1303,24 @@ MUNICIPAL DE SEGURIDADE SOCIA` ficam como repasse, e nenhum Banrisul aparece. `c
 `core.pedido_bairro` seguem com 0 linhas (o painel fica sem bairro). `uv run pytest -q` (226) e
 `uv run ruff check .` passam; `npx tsc --noEmit` no front (Node 24) passa.
 
+### D55 · TCE-SP: CPF do titular no nome de PJ conta como pessoa física · 17/12/2026 · vale (cópia local de Macaubal)
+
+**Problema.** O TCE-SP manda MEI e empresário individual como pessoa jurídica, mas com o CPF inteiro
+do titular no fim do nome ("FULANO DE TAL - 123.456.789-01" ou "FULANO DE TAL CPF 123.456.789-01").
+Em 17/12/2026 eram 200 nomes distintos e 10.516 linhas de `staging.tce_operacao`, todos com
+`tp_pessoa` diferente de PF. O `sem_cpf` já mascara o número em qualquer modo, mas o nome da pessoa
+ficaria à mostra no modo público, como se fosse empresa.
+
+**Decisão.** `eh_pessoa_fisica` (topo de `slf/core.sql`) passa a tratar como pessoa física, por
+precaução, todo nome com um CPF de 11 dígitos, com ou sem pontuação, isolado por caractere que não
+seja letra ou número. CNPJ formatado ou de 14 dígitos não casa. Vale para todas as fontes, como os
+formatos já cobertos de PNCP e TCE-RS (D40, D44).
+
+**Onde está.** `slf/core.sql` e `tests/test_tce_sp.py::test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica`.
+
+**Conferência (17/12/2026).** Contagem acima feita no `data/slf.duckdb` local; `uv run pytest -q` e
+`uv run ruff check .` passam. A Fase 5 confere no export público que nenhum desses nomes aparece.
+
 ---
 
 ## Em aberto

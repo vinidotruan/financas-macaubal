@@ -217,6 +217,14 @@ def test_pagamentos_do_tce_sp_no_core(banco_sp):
         where round(f.t, 2) <> round(m.t, 2)""")[0][0] == 0
 
 
+def test_pj_com_cpf_do_titular_no_nome_conta_como_pessoa_fisica(banco_sp):
+    # o TCE-SP manda MEI/empresário individual como PJ, com o CPF do titular no fim do nome (D55)
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL - 123.456.789-01')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL CPF 123.456.789-01')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'FULANO DE TAL 12345678901')")[0][0] is True
+    assert _q(banco_sp, "select eh_pessoa_fisica('PJ', 'EMPRESA EXEMPLO LTDA 12345678000190')")[0][0] is False
+
+
 def test_consultas_usam_o_tce_sp_sem_tce_rs(banco_sp):
     from slf import consultas
     from slf.coletores.tce_sp import codigo_orgao

@@ -114,3 +114,4 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
     projeto original em `CLAUDE.md`, `docs/superpowers/`, dados sintéticos de `tests/` e o Storybook.
   - Nada publicado, sem push; fase 5 não iniciada.
 - Travou: nada.
+- Depois da Fase 4 (17/12, orquestrador): D55, CPF do titular no nome de PJ do TCE-SP conta como pessoa física (200 nomes, 10.516 linhas). Busca de lista oficial de bairros pedida pelo Ruan: ainda não feita (limite gratuito).
