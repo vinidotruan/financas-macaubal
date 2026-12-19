@@ -17,14 +17,15 @@ from pydantic import BaseModel
 from . import config, diagnostico
 from .config import DB, FOTOS, MODO, REVISAO, SITE, WEB, agora
 from .consultas import STATUS, Consulta, sem_cpf
+from .sensivel import sem_documento
 from .sinais import ler_revisao
 
 
 class RespostaSemCpf(JSONResponse):
-    """Segunda barreira: mesmo o que não passou por consultas.py sai sem CPF inteiro."""
+    """Segunda barreira: mesmo o que não passou por consultas.py sai sem CPF (no público, nem mascarado, D58)."""
 
     def render(self, content) -> bytes:
-        return super().render(sem_cpf(content))
+        return super().render(sem_documento(content) if MODO == "publico" else sem_cpf(content))
 
 
 app = FastAPI(title="Finanças municipais", version="0.2", default_response_class=RespostaSemCpf)

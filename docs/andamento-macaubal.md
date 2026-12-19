@@ -189,3 +189,10 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   6. Em Contas a frase "pagou R$ 46,99 mi em Sem função" fica estranha porque o TCE-SP não traz
      função orçamentária; mantida sem mudar o desenho (D50/D51).
 - Travou: nada.
+
+## Depois da fase 5: informação sensível no modo público (D58)
+
+- Feito (19/12/2026): regra do Ruan "esconder toda informação sensível sempre", trazida do original
+  (D52 de lá). Objeto com pessoa atendida ou ordem judicial e possível nome sai omitido; processo
+  judicial, e-mail, telefone, matrícula, dono e endereço de imóvel saem do texto livre; CPF nenhum no
+  público, nem mascarado. `slf conferir` sem achados; pytest e ruff ok.

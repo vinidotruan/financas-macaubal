@@ -15,6 +15,7 @@ import duckdb
 
 from .config import DB, FOTOS
 from .consultas import Consulta, sem_cpf
+from .sensivel import sem_documento
 from .sinais import ler_revisao
 
 
@@ -30,8 +31,9 @@ def exportar(saida: Path, modo: str = "publico") -> dict[str, int]:
             return
         destino = saida / caminho
         destino.parent.mkdir(parents=True, exist_ok=True)
-        # sem_cpf de novo, como a API faz na resposta: segunda barreira
-        destino.write_text(json.dumps(sem_cpf(dado), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # segunda barreira, como a API faz na resposta: sem CPF (no público, nem mascarado, D58)
+        limpo = sem_documento(dado) if modo == "publico" else sem_cpf(dado)
+        destino.write_text(json.dumps(limpo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         pasta = caminho.split("/")[0] if "/" in caminho else "raiz"
         contagem[pasta] = contagem.get(pasta, 0) + 1
 

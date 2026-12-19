@@ -97,6 +97,8 @@ def limpar_pedido(texto: str | None) -> str | None:
     t = _CONTATO.sub(lambda m: f"{m[1]}: {CONTATO_OMITIDO}", t)
     t = _CPF_MASCARADO.sub(CONTATO_OMITIDO, sem_cpf(t))
     t = _TELEFONE.sub(CONTATO_OMITIDO, t)
+    # número de processo judicial e e-mail também não saem (D58)
+    t = _EMAIL.sub(CONTATO_OMITIDO, _PROCESSO_ANTIGO.sub(PROCESSO_OMITIDO, _PROCESSO_CNJ.sub(PROCESSO_OMITIDO, t)))
     if _CASA.search(t):
         t = _NUMERO_COM_ROTULO.sub(NUMERO_OMITIDO, t)
         t = _CASA_NUMERO.sub(lambda m: f"{m[1]} {NUMERO_OMITIDO}", t)
@@ -106,6 +108,233 @@ def limpar_pedido(texto: str | None) -> str | None:
             if t == antes:
                 break
     return t
+
+
+# ===== Texto livre das fontes no modo público (D58) =====
+# Regra do projeto: no modo público, nenhuma informação pessoal sensível sai, mesmo que a fonte oficial a
+# mostre. O texto do objeto de um contrato pode trazer o nome de quem é atendido por um serviço público ou
+# por uma ordem judicial, o número de um processo, o nome do dono de um imóvel alugado e o endereço dele.
+# Tudo por regra e expressão regular; na dúvida, esconde mais.
+
+PROCESSO_OMITIDO = "[processo omitido]"
+ENDERECO_OMITIDO = "[endereço omitido]"
+OBJETO_SENSIVEL = ("Objeto omitido no site: cita pessoa atendida ou processo judicial. "
+                   "O texto completo está na fonte oficial.")
+
+# número único do CNJ: NNNNNNN-DD.AAAA.J.TR.OOOO (pontos e traço opcionais), com ou sem "/UF"; e o formato
+# antigo das comarcas do RS, 001/1.23.0000000-0
+_PROCESSO_CNJ = re.compile(r"(?<![\d.])\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}(?!\d)(?:\s?/\s?[A-Z]{2}\b)?")
+_PROCESSO_ANTIGO = re.compile(r"(?<![\d.])\d{3}/\d\.\d{2}\.\d{7}-\d(?!\d)")
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_TELEFONE_ROTULO = re.compile(
+    r"\b(?:tel(?:efone)?|fone|cel(?:ular)?|whats(?:app)?)\.?\s*:?\s*(?:\(?\d{2}\)?\s*)?9?\d{4}[-\s]?\d{4}(?!\d)",
+    re.I)
+
+# o texto fala de alguém atendido por um serviço público ou por uma ordem judicial
+_CONTEXTO_PESSOA = re.compile(
+    r"acolh(?:imento|ido|ida|idos|idas|er)\b|\babrigo|abrigad|resid[eê]ncia\s+inclusiva|residencial\s+inclusiv"
+    r"|\bILPI\b|longa\s+perman[eê]ncia|interna[çc][ãa]o|\binternad|\bpacientes?\b|\bcrian[çc]as?\b"
+    r"|\badolescentes?\b|\bmenor(?:es)?\b|medidas?\s+protetiva|alvar[áa]\s+de\s+soltura|a[çc][ãa]o\s+penal"
+    r"|(?:decis[ãa]o|determina[çc][ãa]o|ordem|senten[çc]a)\s+judicia[il]|decis[ãa]o\s+do\s+juiz|\bmandado\b"
+    r"|\btutela\b|\bcuratela\b|\btutelad|\bcuratelad|\bassistid[oa]s?\b|\bacusad|\bapenad|\bpreso\b|\bpresa\b",
+    re.I)
+_CONTEXTO_IMOVEL = re.compile(r"\bloca[çc][ãa]o\b|\balugue[lu]|\balugar\b|\blocat[áa]ri|\blocador|\blocad[oa]\b"
+                              r"|\bim[óo]vel\b|\bim[óo]veis\b", re.I)
+
+# palavras que, com inicial maiúscula, não indicam nome de pessoa (vocabulário de objeto de contrato e de
+# nome de órgão); tudo em minúsculas, sem acento
+_NAO_NOME = frozenset("""
+a o as os e em de da do das dos no na nos nas ao aos para por com sem sob sobre ate apos entre ou
+contrato contratos contratacao contratar aquisicao aquisicoes prestacao servico servicos fornecimento
+objeto termo aditivo aditivos processo pregao eletronico presencial dispensa inexigibilidade licitacao
+credenciamento chamamento publico edital ata registro precos concorrencia
+empresa empresas pessoa pessoas fisica fisicas juridica juridicas especializada especializadas
+emergencial emergenciais complementar parcial total global anual mensal
+prefeitura municipio municipal municipais secretaria secretarias departamento coordenadoria diretoria
+gabinete fundacao hospital centenario unidade unidades posto postos saude educacao assistencia social
+desenvolvimento obras urbanismo meio ambiente fazenda administracao planejamento gestao seguranca
+transito cultura esporte esportes turismo lazer habitacao mobilidade conselho conselhos tutelar tutelares
+camara vereadores vereador comissao comite orgao autarquia instituto instituicao associacao cooperativa
+estado estadual federal uniao governo ministerio nacional brasil brasileira brasileiro republica
+sao leopoldo rio grande sul rs sl rua avenida travessa estrada praca bairro centro vila jardim parque
+lei decreto portaria resolucao instrucao normativa artigo art inciso paragrafo
+residencial residencia inclusiva inclusivo acolhimento abrigo abrigos casa lar longa permanencia idosos
+idoso idosa crianca criancas adolescente adolescentes menor menores paciente pacientes acolhido acolhida
+acolhidos acolhidas familia familias programa projeto plano politica sistema rede atencao basica
+protecao especial alta media complexidade usuarios usuario atendimento atendimentos servicos
+medicamentos medicamento insumos materiais material equipamentos equipamento veiculos veiculo
+alimentacao alimentos refeicoes merenda escolar escola escolas creche creches ensino educacional
+locacao aluguel imovel imoveis predio sede terreno area obra reforma manutencao construcao instalacao
+fisioterapia consultas exames cirurgias tratamento tratamentos terapia terapias demandas judiciais
+judicial judiciais decisao determinacao ordem mandado tutela curatela acao penal alvara soltura medida
+medidas protetiva protetivas vara comarca tribunal justica juizo forum ministerio publico
+ano anos mes meses dia dias hora horas valor valores conforme termos presente anexo item itens lote lotes
+sao paulo porto alegre gravatai macaubal novo hamburgo canoas esteio sapucaia
+""".split())
+
+_CONECTORES = frozenset({"de", "da", "do", "das", "dos", "e"})
+# palavra com inicial maiúscula (ou sigla/nome todo em maiúsculas) e iniciais soltas ("A. M. O.")
+_PALAVRA = re.compile(r"[A-ZÀ-Ú][A-Za-zÀ-úçÇ'’-]*\.?|[a-zà-ú]+|\d+[\w/.-]*|\S")
+_INICIAL = re.compile(r"^[A-ZÀ-Ú]\.$")
+# o nome da pessoa vem logo depois destas palavras
+_GATILHO_NOME = re.compile(
+    r"\b(?:acolhid[oa]s?|pacientes?|menor(?:es)?|crian[çc]as?|adolescentes?|assistid[oa]s?|tutelad[oa]s?"
+    r"|curatelad[oa]s?|interna(?:do|da|dos|das)|benefici[áa]ri[oa]s?|moradora?|senhora?|sra?\.|sr\.?"
+    r"|sr[ªa]\.?|nome\s+de|nomes\s+de|em\s+favor\s+d[eoa]s?|requerente|autor|autora|r[ée]u|apenado|apenada)"
+    r"\s+(?:d[eoa]s?\s+)?[A-ZÀ-Ú][A-Za-zÀ-ú]+")
+
+
+def _sem_acento(p: str) -> str:
+    return (p.lower().translate(str.maketrans("áàâãäéèêëíìîïóòôõöúùûüç", "aaaaaeeeeiiiiooooouuuuc")))
+
+
+def _nome_proprio(p: str) -> bool:
+    """Palavra com cara de parte de nome: inicial maiúscula, fora do vocabulário comum, ou inicial solta."""
+    if _INICIAL.match(p):
+        return True
+    limpa = p.rstrip(".")
+    return len(limpa) >= 2 and limpa[0].isupper() and _sem_acento(limpa) not in _NAO_NOME and limpa[0].isalpha()
+
+
+def _maiusculo_corrido(texto: str) -> bool:
+    letras = [c for c in texto if c.isalpha()]
+    return len(letras) >= 20 and sum(c.isupper() for c in letras) / len(letras) > 0.6
+
+
+def _nomes_possiveis(texto: str) -> bool:
+    """O texto pode conter nome de pessoa: gatilho + palavra com inicial maiúscula, duas ou mais palavras
+    de nome seguidas (com "de/da/do/e" no meio), ou iniciais soltas. Texto todo em maiúsculas não deixa
+    separar nome de vocabulário: conta como possível nome."""
+    if _GATILHO_NOME.search(texto):
+        return True
+    if _maiusculo_corrido(texto):
+        return True
+    palavras = [m.group(0) for m in _PALAVRA.finditer(texto)]
+    corrida = 0
+    pendente = 0  # conectores vistos depois do último nome
+    for p in palavras:
+        if _nome_proprio(p):
+            corrida += 1
+            pendente = 0
+            if corrida >= 2:
+                return True
+        elif p.lower() in _CONECTORES and corrida:
+            pendente += 1
+            if pendente > 1:
+                corrida = 0
+        else:
+            corrida = 0
+            pendente = 0
+    return False
+
+
+def contexto_pessoa_atendida(texto: str | None) -> bool:
+    """O texto fala de alguém atendido por um serviço público (acolhimento, internação...) ou por uma ordem judicial."""
+    return bool(texto) and bool(_CONTEXTO_PESSOA.search(texto))
+
+
+def objeto_sensivel(texto: str | None) -> bool:
+    """O objeto está em contexto de pessoa atendida e pode ter um nome: não pode ir ao site como está."""
+    return contexto_pessoa_atendida(texto) and _nomes_possiveis(texto or "")
+
+
+# dono do imóvel: o nome vem depois destas expressões e vai até uma palavra que o encerra
+_DONO = re.compile(
+    r"\b(locador[a]?|locadores|propriet[áa]ri[oa]s?|de\s+propriedade\s+d[eoa]s?|propriedade\s+d[eoa]s?"
+    r"|pertencente\s+(?:a|ao|à|aos|às)|pertencentes\s+(?:a|ao|à)|de\s+titularidade\s+d[eoa]s?|titular"
+    r"|em\s+nome\s+d[eoa]s?|(?:do|da|de)\s+(?:sr|sra|senhor|senhora)\.?|representad[oa]\s+por|pel[oa]\s+Sra?\.?)"
+    r"(\s*[:,-]?\s*)", re.I)
+_FIM_NOME = frozenset("""cpf cnpj rg inscrito inscrita portador portadora sito sita situado situada localizado
+localizada residente domiciliado domiciliada brasileiro brasileira casado casada solteiro solteira para com que onde
+na no em a o conforme objeto destinado destinada visando referente""".split())
+_LOGRADOURO = re.compile(
+    r"\b(?:rua|r\.|avenida|av\.|travessa|tv\.|estrada|alameda|beco|pra[çc]a|rodovia|largo|servid[ãa]o|via)\s+"
+    r"[^\d,;\n\[]{1,60}?(?:,\s*|\s+)(?:n[º°o]?\.?\s*)?(?:\d+(?:\.\d{3})*[A-Za-z]?(?:-\d+)?|s/n)\b", re.I)
+
+
+def _tirar_dono(texto: str) -> str:
+    """Troca o nome que vem depois de "locador", "de propriedade de"... por [nome omitido]. O nome é a
+    sequência de palavras com inicial maiúscula (ou inicial solta) e conectores, até 7 palavras, que para numa
+    vírgula, numa palavra como "CPF" ou "sito" ou numa palavra em minúsculas."""
+    saida, pos = [], 0
+    for m in _DONO.finditer(texto):
+        if m.start() < pos:
+            continue
+        fim, n, pendente = None, 0, None
+        for p in re.finditer(r"\S+", texto[m.end():]):
+            palavra = p.group(0).rstrip(",;:")
+            limpa = palavra.strip("()")
+            if not limpa or n >= 7 or _sem_acento(limpa.rstrip(".")) in _FIM_NOME:
+                break
+            if _INICIAL.match(limpa) or limpa[0].isupper():
+                fim, n, pendente = m.end() + p.start() + len(palavra), n + 1, None
+                if palavra != p.group(0):  # vírgula ou ponto e vírgula encerra o nome
+                    break
+            elif limpa.lower() in _CONECTORES and fim is not None and pendente is None:
+                pendente = p.end()
+            else:
+                break
+        if fim is not None:
+            saida += [texto[pos:m.end()], NOME_OMITIDO]
+            pos = fim
+    saida.append(texto[pos:])
+    return "".join(saida)
+
+
+# matrícula do imóvel no Registro de Imóveis: leva ao dono ("matrícula nº 12.345", "matriculado ... sob o n° 12345")
+_MATRICULA = re.compile(r"(\bmatr[íi]cula(?:do|da)?\b[^\d\n]{0,60}?)(\d[\d.]*\d|\d)", re.I)
+
+
+def _tirar_locacao(texto: str) -> str:
+    """Imóvel: sem o nome do dono e sem logradouro com número (o bairro pode ficar)."""
+    t = _tirar_dono(texto)
+    return _LOGRADOURO.sub(ENDERECO_OMITIDO, t)
+
+
+def _identificadores(texto: str) -> str:
+    """CPF, número de processo judicial, e-mail, telefone e número de matrícula saem em qualquer texto."""
+    t = sem_documento(texto)
+    t = _PROCESSO_CNJ.sub(PROCESSO_OMITIDO, t)
+    t = _PROCESSO_ANTIGO.sub(PROCESSO_OMITIDO, t)
+    t = _EMAIL.sub(CONTATO_OMITIDO, t)
+    t = _TELEFONE_ROTULO.sub(CONTATO_OMITIDO, t)
+    # matrícula de imóvel aparece também sem a palavra "imóvel" ("área de matrícula 12.345"): sai sempre
+    t = _MATRICULA.sub(lambda m: f"{m[1]}{NUMERO_OMITIDO}", t)
+    return _TELEFONE.sub(CONTATO_OMITIDO, t)
+
+
+def limpar_texto_publico(texto: str | None) -> str | None:
+    """Texto livre de uma fonte (objeto de contrato, motivo, descrição) como sai no modo público (D58):
+    sem CPF, número de processo judicial, e-mail nem telefone; em locação de imóvel, sem o nome do dono nem
+    o endereço; e, se fala de pessoa atendida ou de ordem judicial e pode ter um nome, o texto inteiro é
+    trocado por OBJETO_SENSIVEL."""
+    if not texto or not isinstance(texto, str):
+        return texto
+    t = _identificadores(texto)
+    if _CONTEXTO_IMOVEL.search(t):
+        t = _tirar_locacao(t)
+    if objeto_sensivel(t) or objeto_sensivel(texto):
+        return OBJETO_SENSIVEL
+    return t
+
+
+# campos de texto livre que vêm de fonte (objeto de contrato, compra, aditivo e meta; título e evidência do
+# sinal, que repetem o objeto; motivo de impedimento do plano de ação)
+CAMPOS_TEXTO_PUBLICO = frozenset({"objeto", "titulo", "motivo", "motivo_impedimento", "desc_meta", "nome_meta",
+                                  "descricao", "resumo", "observacao"})
+
+
+def limpar_campos_publicos(x, _dentro: bool = False):
+    """Percorre a estrutura e passa por limpar_texto_publico o texto dos campos livres (CAMPOS_TEXTO_PUBLICO)
+    e tudo o que está dentro de `evidencia`. O texto dos pedidos tem a limpeza própria (limpar_pedido)."""
+    if isinstance(x, str):
+        return limpar_texto_publico(x) if _dentro else x
+    if isinstance(x, dict):
+        return {k: limpar_campos_publicos(v, _dentro or k in CAMPOS_TEXTO_PUBLICO or k == "evidencia")
+                for k, v in x.items()}
+    if isinstance(x, list):
+        return [limpar_campos_publicos(v, _dentro) for v in x]
+    return x
 
 
 # ===== Conferência do que vai para o site =====
@@ -124,6 +353,7 @@ _MEI_NOVO = (
 # 11 dígitos no fim já são "CPF inteiro"; aqui ficam os documentos de 9, 10 ou 12 dígitos (RG/título).
 _DOCUMENTO_NO_FIM = re.compile(r"[A-Za-zÀ-ÿ]\s+(?:\d{9,10}|\d{12})\s*$")
 _ROTULO_CONTATO = re.compile(r"\b(solicitante|requerente|contato|telefone|fone|celular|whatsapp)\s*:(?!\s*\[)", re.I)
+_CAMPO_LIVRE = re.compile(r"(?:^|\.|\])(?:" + "|".join(sorted(CAMPOS_TEXTO_PUBLICO)) + r")(?:\[\d+\])?$|\.evidencia\.")
 _NUMERO_DE_CASA = (_NUMERO_COM_ROTULO, _CASA_NUMERO, _LOGRADOURO_NUMERO)
 
 
@@ -164,6 +394,15 @@ def _regras(texto: str, caminho: str):
     m = _TELEFONE.search(texto)
     if m:
         yield "telefone", m
+    m = _PROCESSO_CNJ.search(texto) or _PROCESSO_ANTIGO.search(texto)
+    if m:
+        yield "número de processo judicial", m
+    m = _EMAIL.search(texto)
+    if m:
+        yield "e-mail", m
+    # texto livre de fonte que ainda cita pessoa atendida ou ordem judicial e pode ter um nome (D58)
+    if _CAMPO_LIVRE.search(caminho) and objeto_sensivel(texto):
+        yield "objeto de pessoa atendida ou processo judicial", re.search(r"\S", texto)
     # casa de morador só no texto do pedido, que é onde a limpeza atua; no objeto de contrato de empresa,
     # "a casa a ser locada" é um prédio alugado para serviço público
     if caminho.endswith("ementa") and _CASA.search(texto):

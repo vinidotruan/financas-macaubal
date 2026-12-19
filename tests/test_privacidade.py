@@ -3,7 +3,14 @@ import json
 
 import pytest
 
-from slf.sensivel import conferir, limpar_pedido, sem_cpf
+from slf.sensivel import (
+    OBJETO_SENSIVEL,
+    conferir,
+    limpar_pedido,
+    limpar_texto_publico,
+    sem_cpf,
+    sem_documento,
+)
 
 
 @pytest.mark.parametrize("texto, esperado", [
@@ -32,6 +39,10 @@ def test_nao_mexe_no_que_nao_e_cpf(texto):
 def test_percorre_a_estrutura_inteira():
     dado = {"a": ["x 12345678901"], "b": {"c": "98765432100"}, "n": 12345678901}
     assert sem_cpf(dado) == {"a": ["x ***.456.789-**"], "b": {"c": "***.654.321-**"}, "n": 12345678901}
+
+
+def test_sem_documento_nao_deixa_cpf_nem_mascarado():
+    assert sem_documento("CPF 123.456.789-01 e 12345678901") == "CPF [CPF omitido] e [CPF omitido]"
 
 
 # ===== Texto do pedido no modo público =====
@@ -226,3 +237,207 @@ def test_conferir_abre_execucao_e_registra_cada_achado(tmp_path, capsys):
     assert ev["tipo"] == "erro" and ev["codigo"] == "conferir.dado_sensivel"
     assert ev["mensagem"].startswith("CPF inteiro em a.json t: …") and "123.456.789-01" not in ev["mensagem"]
     assert "123.456.789-01" not in (pasta / "conferir.log").read_text()
+
+
+# ===== Texto livre das fontes no modo público (D58) =====
+# Só exemplos inventados: pessoas "Fulano/Maria Exemplo", "Rua Exemplo 123" e processo 0000000-00.0000.0.00.0000.
+
+PROCESSO = "0000000-00.0000.0.00.0000"
+
+
+@pytest.mark.parametrize("texto", [
+    "Contratação de Residencial Inclusivo para o acolhimento de Fulano Exemplo e Maria Exemplo.",
+    f"Residência inclusiva: acolhimento de FULANO EXEMPLO, conforme Ação Penal nº {PROCESSO}/RS.",
+    "Serviço de abrigo para a adolescente Maria Exemplo, por medida protetiva.",
+    "Fornecimento de medicamento ao paciente Fulano Exemplo por decisão judicial.",
+    "Vaga em ILPI para Maria Exemplo da Silva, curatelada.",
+    "Cumprimento de Alvará de Soltura em favor de Fulano Exemplo.",
+])
+def test_objeto_de_pessoa_atendida_com_nome_sai_inteiro_omitido(texto):
+    assert limpar_texto_publico(texto) == OBJETO_SENSIVEL
+
+
+def test_objeto_de_pessoa_atendida_em_maiusculas_sai_omitido():
+    # em texto todo em maiúsculas não dá para separar nome de vocabulário: esconde
+    texto = "ACOLHIMENTO INSTITUCIONAL DE FULANO EXEMPLO EM RESIDENCIAL INCLUSIVO"
+    assert limpar_texto_publico(texto) == OBJETO_SENSIVEL
+
+
+@pytest.mark.parametrize("texto", [
+    "Aquisição de medicamentos para demandas judiciais.",
+    "Serviço de acolhimento institucional para crianças e adolescentes, em regime de convênio.",
+    "Fisioterapia aos pacientes atendidos na rede pública de saúde, conforme prescrição.",
+])
+def test_contexto_sem_nome_possivel_fica(texto):
+    assert limpar_texto_publico(texto) == texto
+
+
+@pytest.mark.parametrize("texto", [
+    "Contratação de empresa para fornecimento de merenda escolar. Processo nº 123/2024, Pregão 12/2024.",
+    "Aquisição de material de escritório para a Secretaria Municipal de Administração.",
+    "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM LIMPEZA URBANA, CONFORME PREGÃO ELETRÔNICO 12/2024",
+    "Contratação de Construtora Exemplo para reforma de escola municipal, valor global R$ 100.000,00.",
+])
+def test_objeto_normal_de_empresa_nao_muda(texto):
+    assert limpar_texto_publico(texto) == texto
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    (f"Taxa referente ao processo nº {PROCESSO}/RS.", "Taxa referente ao processo nº [processo omitido]."),
+    (f"Processo {PROCESSO.replace('-', '').replace('.', '')} em andamento", "Processo [processo omitido] em andamento"),
+    ("Ver processo 001/1.23.0000000-0 da comarca", "Ver processo [processo omitido] da comarca"),
+])
+def test_numero_de_processo_judicial_sai(texto, esperado):
+    assert limpar_texto_publico(texto) == esperado
+
+
+def test_locacao_tira_o_nome_do_dono_e_o_endereco():
+    t = ("Locação de imóvel de propriedade de Fulano Exemplo da Silva, CPF 123.456.789-01, sito à Rua Exemplo, "
+         "nº 123, Bairro Centro, para sede de um serviço municipal.")
+    assert limpar_texto_publico(t) == (
+        "Locação de imóvel de propriedade de [nome omitido], CPF [CPF omitido], sito à [endereço omitido], "
+        "Bairro Centro, para sede de um serviço municipal.")
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    ("Aluguel de imóvel, locadora Maria Exemplo, na Avenida Exemplo 1.234, Centro.",
+     "Aluguel de imóvel, locadora [nome omitido], na [endereço omitido], Centro."),
+    ("LOCAÇÃO DE IMÓVEL PERTENCENTE A FULANO EXEMPLO, SITO A RUA EXEMPLO 123, BAIRRO CENTRO",
+     "LOCAÇÃO DE IMÓVEL PERTENCENTE A [nome omitido], SITO A [endereço omitido], BAIRRO CENTRO"),
+    ("Locação de imóvel proprietário: Fulano Exemplo, para o arquivo.",
+     "Locação de imóvel proprietário: [nome omitido], para o arquivo."),
+])
+def test_locacao_variacoes(texto, esperado):
+    assert limpar_texto_publico(texto) == esperado
+
+
+def test_endereco_fora_de_locacao_fica():
+    t = "Reforma da quadra na Rua Exemplo 123, Bairro Centro."
+    assert limpar_texto_publico(t) == t
+
+
+def test_email_telefone_e_cpf_saem_de_qualquer_objeto():
+    t = "Informações com fulano@exemplo.com.br, fone (51) 99999-1234, CPF 123.456.789-01 e ***.456.789-**."
+    saida = limpar_texto_publico(t)
+    for dado in ("fulano@", "99999", "123.456", "456.789"):
+        assert dado not in saida
+    assert saida.count("[contato omitido]") == 2 and saida.count("[CPF omitido]") == 2
+
+
+def test_limpeza_e_idempotente_e_aceita_vazio():
+    for t in (OBJETO_SENSIVEL, "Locação de imóvel de [nome omitido], sito a [endereço omitido]", "", None):
+        assert limpar_texto_publico(t) == t
+
+
+def test_limpar_pedido_tira_processo_e_email():
+    assert limpar_pedido(f"Ver processo {PROCESSO} e escrever para fulano@exemplo.com") == (
+        "Ver processo [processo omitido] e escrever para [contato omitido]")
+
+
+def test_consulta_publica_limpa_so_os_campos_livres_e_o_privado_nao_mexe():
+    from slf.consultas import Consulta
+
+    dado = {"objeto": f"Acolhimento de Fulano Exemplo, Ação Penal nº {PROCESSO}",
+            "contratos": [{"objeto": "Locação de imóvel de propriedade de Fulano Exemplo, sito à Rua Exemplo 123"}],
+            "sinal": {"titulo": "Empresa Exemplo · acolhimento de Maria Exemplo",
+                      "evidencia": {"motivo": f"proc. {PROCESSO}"}},
+            "nome": "Maria Exemplo"}
+    publico = Consulta(None, "publico")._limpar(dado)
+    assert publico["objeto"] == OBJETO_SENSIVEL
+    assert publico["contratos"][0]["objeto"] == (
+        "Locação de imóvel de propriedade de [nome omitido], sito à [endereço omitido]")
+    assert publico["sinal"]["titulo"] == OBJETO_SENSIVEL
+    assert publico["sinal"]["evidencia"]["motivo"] == "proc. [processo omitido]"
+    assert publico["nome"] == "Maria Exemplo"  # só os campos de texto livre passam pela limpeza
+    assert Consulta(None, "privado")._limpar(dado)["objeto"] == dado["objeto"]
+
+
+def test_consulta_publica_nao_deixa_cpf_nem_mascarado():
+    from slf.consultas import Consulta
+
+    assert Consulta(None, "publico")._limpar({"x": "CPF 12345678901"}) == {"x": "CPF [CPF omitido]"}
+    assert Consulta(None, "privado")._limpar({"x": "CPF 12345678901"}) == {"x": "CPF ***.456.789-**"}
+
+
+def test_contrato_do_banco_sai_limpo_no_modo_publico(banco):
+    import duckdb
+
+    from slf.config import DB
+    from slf.consultas import Consulta
+
+    con = duckdb.connect(str(DB))
+    try:
+        for i, objeto in enumerate([
+                "Residencial Inclusivo para acolhimento de Fulano Exemplo",
+                "Locação de imóvel de propriedade de Fulano Exemplo, sito à Rua Exemplo 123, Bairro Centro",
+                "Limpeza urbana"]):
+            con.execute("create or replace temp table _c as "
+                        "select * from core.contrato where not pessoa_fisica limit 1")
+            con.execute("update _c set id = ?, objeto = ?", [f"teste-{i}", objeto])
+            con.execute("insert into core.contrato select * from _c")
+        publico = {c["id"]: c["objeto"] for c in Consulta(con, "publico").contratos(limite=5000)}
+        assert publico["teste-0"] == OBJETO_SENSIVEL
+        assert publico["teste-1"] == ("Locação de imóvel de propriedade de [nome omitido], sito à "
+                                      "[endereço omitido], Bairro Centro")
+        assert publico["teste-2"] == "Limpeza urbana"
+        privado = {c["id"]: c["objeto"] for c in Consulta(con, "privado").contratos(limite=5000)}
+        assert "Fulano Exemplo" in privado["teste-0"]
+    finally:
+        con.close()
+
+
+def test_conferir_acha_processo_email_e_objeto_sensivel_que_sobrou(tmp_path):
+    _gravar(tmp_path, "contratos.json", [
+        {"objeto": f"Taxa do processo {PROCESSO}/RS"},
+        {"objeto": "Contato fulano@exemplo.com para o serviço"},
+        {"objeto": "Acolhimento de Fulano Exemplo no residencial"},
+        {"objeto": "Aquisição de medicamentos para demandas judiciais"},
+        {"objeto": OBJETO_SENSIVEL},
+        {"objeto": "Limpeza urbana. Processo nº 123/2024"},
+    ])
+    achados = {(a.caminho, a.regra) for a in conferir(tmp_path)}
+    assert achados == {
+        ("[0].objeto", "número de processo judicial"),
+        ("[1].objeto", "e-mail"),
+        ("[2].objeto", "objeto de pessoa atendida ou processo judicial"),
+    }
+
+
+def test_eh_pessoa_fisica_com_cpf_pontuado_fora_do_padrao_no_fim_do_nome(banco):
+    import duckdb
+
+    from slf.config import DB
+
+    con = duckdb.connect(str(DB), read_only=True)
+    try:
+        def pf(nome):
+            return con.execute("select eh_pessoa_fisica('PJ', ?)", [nome]).fetchone()[0]
+        assert pf("FULANO EXEMPLO 123456.78901")
+        assert pf("FULANO EXEMPLO 123.456.789-01")
+        # nesta cópia, CNPJ inteiro no fim do nome conta como pessoa física por precaução (D57)
+        assert pf("CONSTRUTORA EXEMPLO SA 22333444000155")
+    finally:
+        con.close()
+
+
+@pytest.mark.parametrize("texto", [
+    "Locação de imóvel situado na Rua Exemplo, 123, matriculado no Registro de Imóveis sob o n° 45678.",
+    "Laudo de avaliação do imóvel de matrícula nº 12.345, no Centro.",
+])
+def test_imovel_sem_numero_da_matricula(texto):
+    from slf.sensivel import limpar_texto_publico
+    limpo = limpar_texto_publico(texto)
+    assert "45678" not in limpo and "12.345" not in limpo
+    assert "[nº omitido]" in limpo
+
+
+def test_matricula_de_aluno_fora_de_imovel_fica():
+    from slf.sensivel import limpar_texto_publico
+    texto = "Aquisição de materiais para a Central de Matrículas da Secretaria de Educação."
+    assert limpar_texto_publico(texto) == texto
+
+
+def test_matricula_sem_a_palavra_imovel_tambem_sai():
+    from slf.sensivel import limpar_texto_publico
+    limpo = limpar_texto_publico("Avaliação da área de matrícula 96.000, localizada entre as ruas A e B.")
+    assert "96.000" not in limpo

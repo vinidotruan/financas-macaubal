@@ -20,7 +20,14 @@ import duckdb
 
 from .config import DB
 from .consultas import PUBLICOS, Consulta
-from .sensivel import OBJETO_OMITIDO, PESSOA_FISICA, limpar_pedido, sem_documento, titulo_pessoa_fisica
+from .sensivel import (
+    OBJETO_OMITIDO,
+    PESSOA_FISICA,
+    limpar_campos_publicos,
+    limpar_pedido,
+    sem_documento,
+    titulo_pessoa_fisica,
+)
 from .sinais import ler_revisao
 
 _PF_CONTRATO = "select 1 from core.contrato c where c.pessoa_fisica"
@@ -96,7 +103,8 @@ Data de referência: {referencia}. Código: commit {commit}.
 
 Modo público (D40): pessoa física (inclusive MEI) aparece como "pessoa física", sem CPF, sem nome e sem o
 objeto do contrato; o texto dos pedidos sai sem o contato de quem pediu e sem o número da casa de morador;
-só entram os sinais revisados. Os dados brutos não são publicados porque trazem CPF.
+objeto que cita pessoa atendida ou processo judicial sai omitido, e número de processo, e-mail e telefone saem de
+todo texto livre (D58); só entram os sinais revisados. Os dados brutos não são publicados porque trazem CPF.
 
 As regras estão em `sinais.regra` (coluna `sql`) e em `slf/regras/` no repositório: rodá-las sobre estas
 tabelas refaz os valores observados. Sinal é ponto de atenção calculado a partir de dados públicos, não
@@ -105,13 +113,24 @@ acusação. Metodologia: `docs/metodologia.md` no repositório.
 
 
 def _ajustar(tabela: str, linha: dict) -> dict:
-    """O que o SQL não faz: a limpeza do texto dos pedidos, o título do sinal de pessoa física e, em
-    toda coluna de texto, nenhum CPF, nem mascarado (o do representante da empresa no aditivo, por exemplo)."""
+    """O que o SQL não faz: a limpeza do texto dos pedidos e do texto livre das fontes (D58), o título do
+    sinal de pessoa física e, em toda coluna de texto, nenhum CPF, nem mascarado (o do representante da
+    empresa no aditivo, por exemplo)."""
     if tabela == "core.pedido":
         linha["ementa"] = limpar_pedido(linha["ementa"])
     if tabela == "sinais.ocorrencia" and linha["pessoa_fisica"]:
         linha["titulo"] = titulo_pessoa_fisica(linha["chave"])
-    return sem_documento(linha)
+    # texto livre das fontes (objeto, título do sinal, motivo, evidência): D58. A evidência é um JSON em texto
+    evidencia = linha.get("evidencia")
+    if isinstance(evidencia, str):
+        try:
+            linha["evidencia"] = json.loads(evidencia)
+        except ValueError:
+            linha["evidencia"] = {"texto": evidencia}
+    linha = sem_documento(limpar_campos_publicos(linha))
+    if isinstance(evidencia, str):
+        linha["evidencia"] = json.dumps(linha["evidencia"], ensure_ascii=False)
+    return linha
 
 
 def _gravar(con, tabela: str, consulta: str, destino: Path) -> int:

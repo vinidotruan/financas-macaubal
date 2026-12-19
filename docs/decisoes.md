@@ -1381,6 +1381,72 @@ cortes previstos no Início. Sem push.
 
 ---
 
+### D58 · No modo público, informação pessoal sensível nunca sai, mesmo quando a fonte oficial a mostra · 19/12/2026 · vale (LGPD)
+
+**Problema.** Regra nova do dono do projeto: no modo público, toda informação pessoal sensível fica
+escondida, ainda que o dado oficial a mostre. Até aqui o texto livre das fontes (principalmente o `objeto`
+dos contratos do PNCP) saía como veio, exceto o de pessoa física. Numa cópia irmã do projeto (Gravataí) o
+objeto de quatro contratos de "Residencial Inclusivo" (acolhimento) nomeava as pessoas acolhidas, um deles
+citava um número de ação penal e um alvará de soltura, e o de uma locação de imóvel trazia o nome do dono e o
+endereço do imóvel. Nenhuma regra pegava isso, nem a conferência (`slf conferir`).
+
+**Decisão.** Tudo por regra e expressão regular, sem dependência nova, e na dúvida esconde-se mais.
+`limpar_texto_publico` (em `slf/sensivel.py`) roda sobre todo texto livre de fonte no modo público:
+
+1. **CPF** em qualquer forma, inclusive mascarado (`sem_documento`).
+2. **Número de processo judicial** (formato do CNJ `NNNNNNN-DD.AAAA.J.TR.OOOO`, com ou sem `/UF`, com ou sem
+   pontuação, e o formato antigo das comarcas do RS) vira `[processo omitido]`. Número administrativo
+   ("Processo nº 123/2024", "Pregão 12/2024") fica.
+3. **Pessoa atendida ou ordem judicial.** Se o texto fala de acolhimento, abrigo, residencial ou residência
+   inclusiva, ILPI, internação, paciente, criança, adolescente, menor, medida protetiva, alvará de soltura,
+   ação penal, decisão, determinação ou ordem judicial, mandado, tutela ou curatela e pode conter um nome
+   (palavra de nome depois de um gatilho como "paciente" ou "acolhida", duas palavras com inicial maiúscula
+   fora do vocabulário comum, iniciais soltas, ou texto todo em maiúsculas, onde nome e vocabulário não se
+   separam), o objeto inteiro é trocado por "Objeto omitido no site: cita pessoa atendida ou processo
+   judicial. O texto completo está na fonte oficial." Sem nome possível ("aquisição de medicamentos para
+   demandas judiciais") o texto fica.
+4. **Locação de imóvel.** O nome depois de locador, locadora, proprietário, "de propriedade de",
+   "pertencente a" e parecidos vira `[nome omitido]`, e logradouro com número vira `[endereço omitido]` e o número da matrícula no Registro de
+   Imóveis vira `[nº omitido]`, porque leva ao dono. Vale para todo texto livre, mesmo sem a palavra "imóvel". O bairro fica.
+5. **E-mail e telefone** saem de todo texto livre (`[contato omitido]`).
+
+Os campos cobertos, pelo nome da chave (`CAMPOS_TEXTO_PUBLICO`): `objeto` (contratos, ficha do fornecedor,
+sinais e ligações, metas do rastro), `titulo` do sinal (repete o objeto), `motivo`, `motivo_impedimento`,
+`desc_meta`, `nome_meta`, `descricao`, `resumo` e `observacao`, e tudo dentro de `evidencia`. O pacote de dados
+abertos (`slf pacote`) usa a mesma limpeza nas linhas e na evidência. A `Consulta` aplica tudo em `_limpar`
+(no modo privado continua só a máscara de CPF). `limpar_pedido` (Câmara) ganhou só a retirada de número de
+processo e de e-mail.
+
+**A última barreira** (`conferir`) ganhou três regras: número de processo judicial, e-mail, e objeto em
+contexto de pessoa atendida que ainda pode ter nome. Na exportação privada de teste ela acha os três tipos;
+na pública, nada.
+
+**CPF nenhum no modo público** (como a D54 da cópia de Gravataí): a `Consulta` usa `sem_documento` em vez
+de `sem_cpf` no modo público (a API e a exportação também, na segunda barreira) e a macro `eh_pessoa_fisica`
+reconhece CPF com pontuação fora do padrão (`123456.78901`) no fim do nome, que passa a contar como pessoa
+física.
+
+**Medida** (objetos distintos de contrato, texto da fonte; antes, só o de pessoa física era omitido):
+São Leopoldo, 584: 66 omitidos inteiros, 18 com trecho trocado, 500 iguais. Gravataí, 339: 38, 13 e 288.
+Macaubal não tem contratos no banco local. Todos os 7 objetos de "residencial inclusivo" e o de "ação penal"
+de Gravataí saem omitidos.
+
+**Custo.** Esconde-se demais de propósito. Em São Leopoldo, 53 dos 66 omitidos são termos de credenciamento
+de livreiros que começam pelo nome de quem se credenciou e citam "crianças" (vale-livro): o nome está lá, então
+a regra acerta, mas o objeto some. Todo objeto de empresa que cite "criança", "paciente" etc. e tenha duas
+palavras com maiúscula seguidas fora do vocabulário (nome de órgão novo, por exemplo) também some; o remédio é
+ampliar `_NAO_NOME`. Locação com dono em minúsculas, ou endereço sem "Rua/Avenida/...", não é pego. Número de 11
+dígitos que não é CPF vira `[CPF omitido]` (D54).
+
+**Onde.** `slf/sensivel.py` (`limpar_texto_publico`, `limpar_campos_publicos`, `objeto_sensivel`, regras novas de
+`_regras`), `slf/consultas.py` (`Consulta._limpar`), `slf/exportar.py`, `slf/api.py`, `slf/pacote.py`,
+`slf/core.sql`, testes em `tests/test_privacidade.py`. `slf exportar --modo publico` e `slf conferir` sem
+achados.
+
+**Origem.** Trazida do painel original (D52 de lá, commit 251be7c, 19/12/2026). Nesta cópia os números D52 e D54 já eram outras decisões (TCE-SP e fase 4); a macro `eh_pessoa_fisica` ficou como estava, porque a D55 e a D57 daqui já cobrem o CPF fora do padrão. Macaubal não tem contratos no PNCP, então hoje a limpeza quase não muda o export.
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os

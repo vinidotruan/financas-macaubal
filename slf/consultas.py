@@ -21,7 +21,15 @@ from pathlib import Path
 
 import duckdb
 
-from .sensivel import OBJETO_OMITIDO, PESSOA_FISICA, limpar_pedido, sem_cpf, titulo_pessoa_fisica  # noqa: F401 (sem_cpf é usado pela API e pela exportação)
+from .sensivel import (  # noqa: F401 (sem_cpf é usado pela API e pela exportação)
+    OBJETO_OMITIDO,
+    PESSOA_FISICA,
+    limpar_campos_publicos,
+    limpar_pedido,
+    sem_cpf,
+    sem_documento,
+    titulo_pessoa_fisica,
+)
 from .sinais import status_revisado
 
 PUBLICOS = ("confirmado", "encaminhado")
@@ -156,6 +164,11 @@ class Consulta:
     def publico(self) -> bool:
         return self.modo == "publico"
 
+    def _limpar(self, dado):
+        """No público, nenhum CPF, nem mascarado (D58), e o texto livre das fontes passa pela limpeza do
+        modo público (D58); no privado, a máscara de CPF de sempre."""
+        return sem_documento(limpar_campos_publicos(dado)) if self.publico else sem_cpf(dado)
+
     # ===== apoio =====
 
     def _q(self, sql: str, params: list | None = None) -> list[dict]:
@@ -209,7 +222,7 @@ class Consulta:
         from .config import ente
 
         cfg = ente()
-        return sem_cpf({"modo": self.modo,
+        return self._limpar({"modo": self.modo,
                         "ente": {"nome": cfg.get("nome") or "a cidade", "uf": cfg.get("uf"), "ibge": cfg.get("ibge")},
                         "fontes": [{**f, "link": _link(f["fonte"])}
                                    for f in self._q("select * from core.fonte order by fonte")],
@@ -237,7 +250,7 @@ class Consulta:
             if r["id"] in mantidas:
                 r["mantida_do_banco_anterior"] = mantidas[r["id"]] is not None
                 r["desde"] = mantidas[r["id"]]
-        return sem_cpf({
+        return self._limpar({
             "projeto": "https://github.com/vinidotruan/financas-sl",
             "commit": _commit(),
             "modo": self.modo,
@@ -447,7 +460,7 @@ class Consulta:
                                 and situacao not in ('Encaminhado para o Executivo', 'Arquivado')
                                 and hoje() - situacao_data > {DIAS_PARADO}
                               group by situacao order by pedidos desc, situacao""")
-        return sem_cpf({
+        return self._limpar({
             "data_referencia": referencia,
             "recebeu": recebeu,
             "areas": resumo_areas,
@@ -479,7 +492,7 @@ class Consulta:
             r["fontes"] = self._fontes(r["fontes"] or [])
             r.update(contagem.get(r["id"], {"ativos": 0, "novos": 0}))
         regras.sort(key=lambda r: (r["ativos"] == 0, SEVERIDADE.get(r["severidade"], 9), r["id"]))
-        return sem_cpf(regras)
+        return self._limpar(regras)
 
     def sinais(self, area: str | None = None, severidade: str | None = None, status: str | None = None,
                ativos: bool = True) -> list[dict]:
@@ -492,7 +505,7 @@ class Consulta:
         # status filtrado depois da revisão: um sinal revisado depois da última atualização já vale aqui
         if status:
             linhas = [s for s in linhas if s["status"] == status]
-        return sem_cpf(linhas)
+        return self._limpar(linhas)
 
     def sinal(self, oid: str) -> dict | None:
         linhas = self._q("""select o.*, r.nome, r.area, r.severidade, r.base_legal, r.limiar, r.pode_ser_normal_se,
@@ -507,7 +520,7 @@ class Consulta:
         s["observado"] = _json(s.get("observado"))
         s["fontes"] = self._fontes(s["fontes"] or [])
         s["ligacoes"] = self._ligacoes(s)
-        return sem_cpf(s)
+        return self._limpar(s)
 
     def _ligacoes(self, s: dict) -> dict:
         """Para onde o sinal leva: a emenda (rastro) ou os contratos e fornecedores."""
@@ -527,7 +540,7 @@ class Consulta:
         return lig
 
     def emendas(self) -> list[dict]:
-        return sem_cpf(self._q("""select codigo_emenda, min(codigo_formatado) as codigo,
+        return self._limpar(self._q("""select codigo_emenda, min(codigo_formatado) as codigo,
                                      min(parlamentar) as parlamentar, min(cargo_parlamentar) as cargo,
                                      min(codigo_autor) as codigo_autor, min(ano) as ano, count(*) as planos,
                                      round(sum(valor_indicado), 2) as indicado,
@@ -552,7 +565,7 @@ class Consulta:
         executados = [p["executado_relatorio"] for p in planos if p["executado_relatorio"] is not None]
         indicado = round(sum(p["valor_indicado"] for p in planos), 2)
         transferido = round(sum(p["transferido"] for p in planos), 2)
-        return sem_cpf({
+        return self._limpar({
             "codigo": codigo,
             "codigo_formatado": planos[0]["codigo_formatado"],
             "parlamentar": {"codigo": planos[0]["codigo_autor"], "nome": planos[0]["parlamentar"],
@@ -578,7 +591,7 @@ class Consulta:
         })
 
     def parlamentares(self) -> list[dict]:
-        return sem_cpf(self._q("""select r.codigo_autor as codigo, min(r.parlamentar) as nome,
+        return self._limpar(self._q("""select r.codigo_autor as codigo, min(r.parlamentar) as nome,
                                      min(p.cargo) as cargo, min(p.uf) as uf, min(p.link) as link,
                                      min(p.foto) as foto,
                                      count(distinct r.codigo_emenda) as emendas, count(*) as planos,
@@ -596,7 +609,7 @@ class Consulta:
         codigos = [e["codigo_emenda"] for e in emendas]
         sinais = (self._ocorrencias(" or ".join(["o.chave like ?"] * len(codigos)), [c + "/%" for c in codigos])
                   if codigos else [])
-        return sem_cpf({**linhas[0], "emendas_lista": emendas, "sinais": sinais,
+        return self._limpar({**linhas[0], "emendas_lista": emendas, "sinais": sinais,
                         "fontes": self._fontes(["transferegov", "congresso"])})
 
     def _prefeitura(self) -> int:
@@ -613,7 +626,7 @@ class Consulta:
         for f in linhas:
             f["pct_direto"] = _pct_direto(f)
             f["pago_prefeitura"] = pagos.get(f["ni"], {})
-        return sem_cpf([self._fornecedor_publico(f) for f in linhas])
+        return self._limpar([self._fornecedor_publico(f) for f in linhas])
 
     def fornecedor(self, fid: str) -> dict | None:
         linhas = self._q("select * from core.fornecedor where id = ?", [fid])
@@ -637,7 +650,7 @@ class Consulta:
                            from core.credor_ano c where c.ni = ?""", [f["ni"]])
         pagos = sorted(({"orgao_nome": nomes.get(p["orgao"], p["nome_tce"]), "ano": p["ano"], "valor": p["valor"]}
                         for p in pagos), key=lambda p: (-p["ano"], p["orgao_nome"]))
-        return sem_cpf({**f, "contratos_lista": contratos, "pagos": pagos, "sinais": sinais,
+        return self._limpar({**f, "contratos_lista": contratos, "pagos": pagos, "sinais": sinais,
                         "fontes": self._fontes(["pncp", "tce"])})
 
     def contratos(self, q: str | None = None, limite: int = 50) -> list[dict]:
@@ -656,14 +669,14 @@ class Consulta:
             for c in linhas:
                 if c["pessoa_fisica"]:
                     c["fornecedor_nome"], c["fornecedor_ni"], c["objeto"] = PESSOA_FISICA, None, OBJETO_OMITIDO
-        return sem_cpf(linhas)
+        return self._limpar(linhas)
 
     def pedidos(self) -> dict:
         """Pedidos dos vereadores à prefeitura (pedidos de providência e indicações), contados por
         vereador, bairro, tema e ano. A tela soma conforme o filtro. Pedido em coautoria conta para
         cada vereador que assina; pedido com dois bairros conta nos dois."""
         referencia = self._q("select data from core.referencia")[0]["data"]
-        return sem_cpf({
+        return self._limpar({
             "total": self._q("select count(*) as n from core.pedido")[0]["n"],
             "temas": [t["tema"] for t in self._q("select tema from core.tema order by ordem")],
             "anos": [a["ano"] for a in self._q("select distinct ano from core.pedido order by ano desc")],
@@ -713,10 +726,10 @@ class Consulta:
         if self.publico:
             for p in pedidos:
                 p["ementa"] = limpar_pedido(p["ementa"])
-        return sem_cpf({**linhas[0], "pedidos": pedidos, "fontes": self._fontes(["camara"])})
+        return self._limpar({**linhas[0], "pedidos": pedidos, "fontes": self._fontes(["camara"])})
 
     def contas(self) -> dict:
-        return sem_cpf({
+        return self._limpar({
             "limite_pessoal": self._q("select * from core.limite_pessoal order by exercicio desc, periodo desc"),
             "resultado_anual": self._q("select * from core.resultado_anual order by exercicio desc"),
             "areas": self._areas(self._prefeitura()),
