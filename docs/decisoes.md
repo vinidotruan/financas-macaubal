@@ -1447,6 +1447,30 @@ achados.
 
 ---
 
+### D59 · Publicação de Macaubal preparada no molde de São Leopoldo, ainda sem criar repo nem publicar · 20/12/2026 · em aberto (depende do ok do Ruan)
+
+**Problema.** O painel de Macaubal só existe localmente. Falta um repositório público próprio e
+GitHub Pages, como o de São Leopoldo, e os links de projeto ainda apontavam para `financas-sl`.
+
+**Decisão (preparação).** Alvo definido: repositório público `vinidotruan/financas-macaubal`, ramo
+padrão `main`, site em https://vinidotruan.github.io/financas-macaubal/ usando os workflows já
+presentes (`ci`, `coleta`, `processar`, `publicar`), Pages por GitHub Actions e variável
+`PUBLICAR_PAGES=true`; `PUBLICAR_RELEASE` fica desligada. Links de projeto em `slf/consultas.py` e
+`slf/pacote.py`, User-Agent em `slf/http.py`, o exemplo do Storybook e o rótulo do agendador local
+passam a citar Macaubal. Nada de remoto, push, workflow ou Pages foi executado.
+
+**Onde está.** `docs/publicacao-macaubal.md` (escopo, o que fica público, conferência e passos do
+dia do ok), `README.md` e `slf/consultas.py`, `slf/pacote.py`, `slf/http.py`, `scripts/agendar.sh`,
+`front/src/componentes/diagnostico.stories.tsx`.
+
+**Conferência (20/12/2026).** `uv run slf exportar --modo publico --saida site/data` → 1.529
+fornecedores, 0 pessoas físicas; `uv run slf conferir --pasta site/data` → sem achados; varredura
+dos JSON públicos sem CPF válido, sem e-mail e sem número de processo; `uv run pytest` → 271 passed;
+`uv run ruff check .` → ok; revisão visual de 360 px em 15 telas × 2 temas → 30 estados, `scrollW =
+360`, `overflow = 0`. Depende do ok do Ruan para criar o repositório e publicar.
+
+---
+
 ## Em aberto
 
 - **Coleta incremental do PNCP.** Hoje cada execução busca de novo a compra e os termos de todos os

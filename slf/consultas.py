@@ -251,7 +251,7 @@ class Consulta:
                 r["mantida_do_banco_anterior"] = mantidas[r["id"]] is not None
                 r["desde"] = mantidas[r["id"]]
         return self._limpar({
-            "projeto": "https://github.com/vinidotruan/financas-sl",
+            "projeto": "https://github.com/vinidotruan/financas-macaubal",
             "commit": _commit(),
             "modo": self.modo,
             "ente": {"nome": cfg.get("nome"), "uf": cfg.get("uf"), "ibge": cfg.get("ibge")},

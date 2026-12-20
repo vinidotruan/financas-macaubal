@@ -6,7 +6,7 @@ import time
 import httpx
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
-UA = "financas-sl/0.1 (pesquisa com dados publicos)"
+UA = "financas-macaubal/0.1 (pesquisa com dados publicos)"
 
 
 def _transitorio(exc: BaseException) -> bool:

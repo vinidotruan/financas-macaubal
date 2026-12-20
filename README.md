@@ -26,4 +26,5 @@ Testes: `uv run pytest` (sem rede, com fixtures no formato real das APIs) e `uv 
 Pastas: `data/raw` guarda tudo como veio (com manifest e sha256), `data/slf.duckdb` é o banco,
 `data/revisao.json` guarda seus status e notas. Regras em `slf/regras/*.yaml`. O conteúdo da API sai
 de `slf/consultas.py`, que concentra os filtros de privacidade. O andamento da adaptação de Macaubal
-está em `docs/andamento-macaubal.md`.
+está em `docs/andamento-macaubal.md`. A preparação da publicação no GitHub Pages (ainda dependente
+de um ok do Ruan) está em `docs/publicacao-macaubal.md`.

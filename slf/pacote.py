@@ -93,7 +93,7 @@ TABELAS: dict[str, str | None] = {
 
 LEIAME = """# Pacote de dados abertos · Finanças de {ente}
 
-Dados públicos de {ente}/{uf} tratados pelo projeto https://github.com/vinidotruan/financas-sl.
+Dados públicos de {ente}/{uf} tratados pelo projeto https://github.com/vinidotruan/financas-macaubal.
 Data de referência: {referencia}. Código: commit {commit}.
 
 - `tabelas/*.parquet`: as tabelas tratadas (`core.*`) e as regras e sinais revisados (`sinais.*`), em modo

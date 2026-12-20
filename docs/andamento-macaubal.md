@@ -172,7 +172,7 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   - Tema: em Fontes, "Claro", "Escuro" e "Do aparelho" trocam `data-theme` e o fundo, persistem no
     `localStorage` após reload e não criam rolagem lateral (conferido com script CDP; o estado
     "sistema" segue o `prefers-color-scheme`).
-  - Testes e lint: `uv run pytest -q` → 236 passed; `uv run ruff check .` → All checks passed!.
+  - Testes e lint: `uv run pytest -q` → 236 passed após D57 e 271 passed após D58; `uv run ruff check .` → All checks passed!.
   - Nada publicado, sem push.
 - Observações de dados de Macaubal (sem mudar desenho; D50/D51):
   1. Contas e Início mostram só "Sem função": o TCE-SP não traz função orçamentária (limitação já
@@ -196,3 +196,30 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   (D52 de lá). Objeto com pessoa atendida ou ordem judicial e possível nome sai omitido; processo
   judicial, e-mail, telefone, matrícula, dono e endereço de imóvel saem do texto livre; CPF nenhum no
   público, nem mascarado. `slf conferir` sem achados; pytest e ruff ok.
+
+## Fechamento da madrugada de 20/12/2026: pronto para publicar, sem publicar
+
+- Conferido no estado final (HEAD local com D57 + D58 + preparo de publicação):
+  - `uv run slf atualizar` → `core.fornecedor` 1.529 linhas (0 pessoas físicas); `core.credor_ano`
+    com 265 documentos de pessoa física; `core.despesa` com 8.291 linhas/ R$ 34.718.136,58 em PF
+    (total 57.123 linhas/ R$ 238.272.502,88). Os 17 ids da revisão da Fase 5 seguem fora do export.
+  - `npm run build:estatico` (Node v24.15.0) ok; `uv run slf exportar --modo publico --saida
+    site/data` → `fornecedores 1529, fotos 1, parlamentares 1, raiz 10, rastro 2, vereadores 13`;
+    `uv run slf conferir --pasta site/data` → "Nada parece dado sensível em site/data.".
+  - Varredura própria dos 1.555 JSON de `site/data` (1.561 arquivos, 1,77 MB): 0 CPF com checksum
+    válido, 0 CPF mascarado, 0 e-mail, 0 número de processo judicial; os trechos de 11 dígitos são
+    ids hexadecimais e fatias de sha256 sem checksum de CPF. `sinais.json` está `[]` (os 2 sinais
+    locais seguem `novo`; não revisados).
+  - `uv run pytest` → 271 passed; `uv run ruff check .` → All checks passed!.
+  - Revisão visual refeita com o export final (Chrome headless via CDP, 360×740, claro e escuro):
+    15 telas × 2 temas = 30 estados, todos `scrollW = 360`, `overflow = 0`; únicos cortes são os 2
+    nomes longos previstos no Início (e textos `sr-only` de acessibilidade, de 1 px).
+  - Prints em tamanho real: celular 390×844 e desktop 1440×900 (tema claro, tela inicial), sem
+    rolagem lateral (`scrollW = 390` e `1440`, `overflow = 0`).
+- Publicação preparada, não executada (D59): alvo `vinidotruan/financas-macaubal` e
+  https://vinidotruan.github.io/financas-macaubal/; escopo, privacidade e passos no dia do ok em
+  `docs/publicacao-macaubal.md`. Nenhum repositório remoto criado, nenhum push, nenhum workflow
+  disparado, nenhuma variável do GitHub alterada. Depende de um ok separado do Ruan.
+- Cobertura de privacidade: D55 (CPF do titular em nome de PJ), D57 (raiz/CNPJ/documento no fim do
+  nome e regras do `conferir`) e D58 (limpeza do texto livre e CPF nenhum no público), com testes em
+  `tests/test_tce_sp.py` e `tests/test_privacidade.py`.

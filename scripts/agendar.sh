@@ -3,13 +3,13 @@
 set -euo pipefail
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
 UV="$(command -v uv)"
-PLIST="$HOME/Library/LaunchAgents/br.financas-sl.diario.plist"
+PLIST="$HOME/Library/LaunchAgents/br.financas-macaubal.diario.plist"
 mkdir -p "$PROJ/data/logs" "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>br.financas-sl.diario</string>
+  <key>Label</key><string>br.financas-macaubal.diario</string>
   <key>ProgramArguments</key><array>
     <string>$UV</string><string>run</string><string>--project</string><string>$PROJ</string>
     <string>slf</string><string>diario</string>
@@ -23,5 +23,5 @@ PL
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "Agendado: todo dia às 06:10. Log em $PROJ/data/logs/diario.log"
-echo "Pra rodar agora: launchctl kickstart gui/$(id -u)/br.financas-sl.diario"
+echo "Pra rodar agora: launchctl kickstart gui/$(id -u)/br.financas-macaubal.diario"
 echo "Pra remover: launchctl bootout gui/$(id -u) $PLIST && rm $PLIST"

@@ -5,7 +5,7 @@ import { CartaoExecucao, ListaArquivos, ListaEventos } from './diagnostico'
 const meta: Meta = { title: 'Diagnóstico das execuções' }
 export default meta
 
-const RUN = 'https://github.com/vinidotruan/financas-sl/actions/runs/0000000000'
+const RUN = 'https://github.com/vinidotruan/financas-macaubal/actions/runs/0000000000'
 
 const OK: ExecucaoDiagnostico = {
   id: '2026-11-19T061003-coleta', etapa: 'coleta', inicio: '2026-11-19T06:10:03-03:00', fim: '2026-11-19T06:58:12-03:00',
