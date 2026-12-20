@@ -240,7 +240,7 @@ export function TelaInicio() {
   return (
     <>
       <Topo titulo={cidade}
-        sub={inicio.dados ? `Para onde vai o dinheiro da cidade · dados de ${data(inicio.dados.data_referencia)}`
+        sub={inicio.dados ? `Para onde vai o dinheiro da cidade · dados até ${data(inicio.dados.data_referencia)}`
           : 'Para onde vai o dinheiro da cidade'} />
       <main class="conteudo">
         <Carregado estado={inicio} oque="o início">

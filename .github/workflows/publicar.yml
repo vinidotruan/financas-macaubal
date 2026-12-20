@@ -2,7 +2,9 @@
 # Não coleta nem processa nada (D42): roda depois do processar. Mudança só de tela vai ao ar sem reprocessar.
 #
 # Só publica com a variável de repositório PUBLICAR_PAGES = true (Settings > Variables). O pacote já saiu
-# em modo público e passou pela conferência de dados sensíveis no processar (D40).
+# em modo público e passou pela conferência de dados sensíveis no processar (D40). Se ainda não houver
+# pacote no cache, usa o pacote revisado versionado em dados-publicos/ (dados até a data de referência
+# indicada nele), sem chamar o PNCP; quando o processar voltar a gravar pacote- no cache, esse cache vence.
 #
 # Diagnóstico (D45): roda também quando o processar falhou, para a página de diagnóstico mostrar a falha.
 # Nesse caso os dados são os do último pacote bom (cache pacote-, só guardado depois da conferência) e o
@@ -72,11 +74,15 @@ jobs:
           key: pacote-${{ github.run_id }}
           restore-keys: pacote-
 
-      - name: Sem pacote no cache, nada a publicar
+      - name: Usar pacote revisado do repositório quando não há cache
         if: steps.pacote.outputs.cache-matched-key == ''
         run: |
-          echo "Sem pacote de dados: rode o processar primeiro." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          if [ ! -f dados-publicos/proveniencia.json ]; then
+            echo "Sem pacote de dados: rode o processar primeiro." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          cp -R dados-publicos pacote
+          echo "Sem pacote no cache; usando o pacote revisado de dados-publicos/." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit do último site publicado
         if: github.event.workflow_run.conclusion == 'failure'
