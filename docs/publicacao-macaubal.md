@@ -1,8 +1,11 @@
-# Publicação de Macaubal (preparada, não executada)
+# Publicação de Macaubal
 
-**Estado em 20/12/2026.** Tudo o que não depende do Ruan está pronto e commitado localmente. O
-repositório remoto **não foi criado**, nada foi enviado (push) e o GitHub Pages **não foi ligado**.
-Publicar depende de um ok separado do Ruan. O molde é o de São Leopoldo.
+**Estado em 20/12/2026.** O repositório público `vinidotruan/financas-macaubal` foi criado e o
+GitHub Pages está ligado em https://vinidotruan.github.io/financas-macaubal/. A primeira coleta não
+trouxe o PNCP (certificado com hostname inválido para `pncp.gov.br`); o site foi publicado com o
+pacote público revisado de 17/12/2026 versionado em `dados-publicos/` e mostra no Início
+"dados até 17/12/2026". O `publicar.yml` usa o cache `pacote-` quando o `processar` voltar a
+exportar; sem cache, usa `dados-publicos/`. Nada de certificado foi contornado. Detalhes na D60.
 
 ## Escopo exato
 
@@ -36,7 +39,8 @@ Publicar depende de um ok separado do Ruan. O molde é o de São Leopoldo.
 - `.github/workflows/processar.yml` (monta o banco, exporta em modo público, roda `slf conferir` e
   guarda o pacote; não grava release de dados abertos sem `PUBLICAR_RELEASE=true`).
 - `.github/workflows/publicar.yml` (monta front + Storybook, copia o pacote conferido e publica no
-  GitHub Pages; só roda com a variável de repositório `PUBLICAR_PAGES = true`).
+  GitHub Pages; só roda com a variável de repositório `PUBLICAR_PAGES = true`; sem pacote no cache
+  usa o pacote revisado versionado em `dados-publicos/`).
 - `config/revisao-publica.json` está `{}` (nenhum sinal público até o Ruan revisar).
 - `config/ente.yaml` de Macaubal (IBGE 3528106, CNPJ 51848943000100, órgãos do PNCP, TCE-SP).
 - Links de projeto e User-Agent apontam para `vinidotruan/financas-macaubal`; o crédito ao projeto

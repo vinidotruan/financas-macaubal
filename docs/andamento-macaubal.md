@@ -220,6 +220,27 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
   https://vinidotruan.github.io/financas-macaubal/; escopo, privacidade e passos no dia do ok em
   `docs/publicacao-macaubal.md`. Nenhum repositório remoto criado, nenhum push, nenhum workflow
   disparado, nenhuma variável do GitHub alterada. Depende de um ok separado do Ruan.
-- Cobertura de privacidade: D55 (CPF do titular em nome de PJ), D57 (raiz/CNPJ/documento no fim do
+## Cobertura de privacidade: D55 (CPF do titular em nome de PJ), D57 (raiz/CNPJ/documento no fim do
   nome e regras do `conferir`) e D58 (limpeza do texto livre e CPF nenhum no público), com testes em
   `tests/test_tce_sp.py` e `tests/test_privacidade.py`.
+
+## Publicação de 20/12/2026 com dados revisados de 17/12/2026
+
+- O PNCP falhou na primeira coleta com `CERTIFICATE_VERIFY_FAILED` (hostname mismatch para
+  `pncp.gov.br`), sem contorno. O `processar` parou por falta da coleta do PNCP.
+- Por decisão do Ruan, o site foi publicado com o export público local conferido (D57/D58),
+  reexportado de `data/slf.duckdb` com `data_referencia` 17/12/2026 e versionado em `dados-publicos/`
+  (1.529 fornecedores, 0 pessoas físicas; `slf conferir` sem achados). O `publicar.yml` usa esse
+  pacote só quando não há `pacote-` no cache; o fluxo automático continua igual quando houver PNCP.
+- O Início passou a dizer `dados até 17/12/2026` (`front/src/telas/inicio.tsx`).
+- Publicação: repo `vinidotruan/financas-macaubal`, `main` em `eab7735`, Pages por GitHub Actions,
+  `PUBLICAR_PAGES=true`, `PUBLICAR_RELEASE` ausente. `publicar` manual run 50626568329 com sucesso;
+  o `publicar` automático após o `processar` falho (run 50627287535) também publicou com
+  `dados-publicos/`. https://vinidotruan.github.io/financas-macaubal/ responde 200, serve `data/inicio.json` com
+  `data_referencia` 17/12/2026 e mostra a linha de data.
+- Prints do site publicado: celular 390×844 e desktop 1440×900, sem rolagem lateral (`scrollW`
+  igual à largura; `overflow=0`), em
+  `/private/var/folders/_w/7xb4yx5s1nq03mm348c9998m0000gn/T/opencode/publicacao20/`.
+- Testes e lint locais antes do push: `uv run pytest` → 271 passed; `uv run ruff check .` → ok;
+  `npm run build:estatico` ok. O JS publicado não contém `/Users/`, `localhost`, e-mail pessoal ou
+  `proton.me`.

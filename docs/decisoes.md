@@ -1469,6 +1469,31 @@ dos JSON públicos sem CPF válido, sem e-mail e sem número de processo; `uv ru
 `uv run ruff check .` → ok; revisão visual de 360 px em 15 telas × 2 temas → 30 estados, `scrollW =
 360`, `overflow = 0`. Depende do ok do Ruan para criar o repositório e publicar.
 
+### D60 · Publicação com os dados revisados de 17/12/2026 quando o PNCP está fora · 20/12/2026 · feito
+
+**Problema.** O repositório e o Pages de Macaubal foram criados em 20/12, mas a primeira coleta não
+trouxe o PNCP (`CERTIFICATE_VERIFY_FAILED`, hostname mismatch para `pncp.gov.br`). O `processar`
+parou por falta da coleta do PNCP e o `publicar` não tinha pacote no cache. O Ruan aprovou publicar
+com os dados já conferidos (17/12/2026), sem contornar o certificado.
+
+**Decisão.** O pacote público já revisado (D57/D58; `data_referencia` 17/12/2026) foi reexportado
+com `slf exportar --modo publico` e versionado em `dados-publicos/`, com `commit.txt`. O
+`publicar.yml` usa o cache `pacote-` quando existir e, só quando não existir, copia
+`dados-publicos/` para `pacote/`. Quando o `processar` voltar a exportar um pacote novo, o cache
+continua tendo prioridade e o fluxo automático segue normal. Nenhuma chamada ao PNCP foi feita para
+publicar. O Início passou a mostrar `dados até 17/12/2026`.
+
+**Onde está.** `.github/workflows/publicar.yml`, `dados-publicos/`, `front/src/telas/inicio.tsx`,
+`docs/publicacao-macaubal.md`; commit `eab7735` no remoto `macaubal` (`main`).
+
+**Conferência (20/12/2026).** `uv run slf conferir --pasta dados-publicos` → sem achados; varredura
+sem e-mail pessoal, `/Users/` ou `localhost`; `uv run pytest` → 271 passed; `uv run ruff check .` →
+ok; build estático ok. Publicação manual `publicar.yml` (run 50626568329) sucesso; o `publicar`
+automático depois do `processar` falho (run 50627287535) também publicou com `dados-publicos/`. Site
+https://vinidotruan.github.io/financas-macaubal/ responde 200, `data/inicio.json` traz
+`data_referencia` 17/12/2026 e a linha do topo diz `dados até 17/12/2026`. Prints em 390×844 e
+1440×900 sem rolagem lateral.
+
 ---
 
 ## Em aberto
