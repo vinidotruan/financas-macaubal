@@ -6,6 +6,9 @@
 # pacote no cache, usa o pacote revisado versionado em dados-publicos/ (dados até a data de referência
 # indicada nele), sem chamar o PNCP; quando o processar voltar a gravar pacote- no cache, esse cache vence.
 #
+# Fontes fora do ar (D61): se o processar foi pulado porque as fontes públicas estavam fora do ar, o
+# portão emite aviso e os jobs montar e publicar ficam pulados (skipped); o site não é republicado.
+#
 # Diagnóstico (D45): roda também quando o processar falhou, para a página de diagnóstico mostrar a falha.
 # Nesse caso os dados são os do último pacote bom (cache pacote-, só guardado depois da conferência) e o
 # front é o do último site publicado (cache site-), não o do commit que falhou: dados e telas ficam como
@@ -27,13 +30,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  montar:
+  portao:
     # Processar que deu certo ou que falhou. Cancelado ou pulado (CI vermelho, pull request de fork) não publica.
     if: >-
       vars.PUBLICAR_PAGES == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
        github.event.workflow_run.conclusion == 'success' ||
        github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pular: ${{ steps.processar.outputs.pular }}
+    steps:
+      - name: Diagnóstico das execuções anteriores
+        if: github.event_name == 'workflow_run'
+        uses: actions/cache/restore@v5
+        with:
+          path: diagnostico
+          key: diagnostico-${{ github.run_id }}
+          restore-keys: diagnostico-
+
+      # O processar pulado por fontes fora do ar grava o run_id em diagnostico/_processar-pulada. Só pula
+      # quando o run_id é o deste workflow_run: marca antiga ou processar que reprocessou não pulam o site.
+      - name: O processar foi pulado?
+        id: processar
+        env:
+          RUN_PROCESSAR: ${{ github.event.workflow_run.id }}
+        run: |
+          pular=false
+          if [ -n "$RUN_PROCESSAR" ] && [ -f diagnostico/_processar-pulada ] \
+             && [ "$(cat diagnostico/_processar-pulada)" = "$RUN_PROCESSAR" ]; then
+            pular=true
+            echo "::warning title=Publicação pulada::O processar foi pulado porque as fontes públicas estão fora do ar; o site fica como está."
+            echo "### Publicação pulada: o processar foi pulado porque as fontes públicas estão fora do ar" >> "$GITHUB_STEP_SUMMARY"
+            echo "O site fica com o último pacote bom; nada é publicado nem falha." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "pular=$pular" >> "$GITHUB_OUTPUT"
+
+  montar:
+    needs: portao
+    if: needs.portao.outputs.pular != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # O GitHub só deixa gravar cache, por padrão, nos gatilhos confiáveis (push, schedule, à mão); num

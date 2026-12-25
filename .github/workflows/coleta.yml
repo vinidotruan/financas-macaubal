@@ -7,6 +7,9 @@
 #
 # Diagnóstico (D45): cada execução deixa eventos e log em diagnostico/ (fora de data/, para não entrar no
 # cache dados-), num cache diagnostico- que acumula entre os três workflows. O publicar põe na página.
+#
+# Fontes fora do ar (D61): falha externa (rede, timeout, SSL, 429/5xx) sai com 75, vira ::warning:: e
+# resumo no job e o run fica verde; erro real (código, dado inválido, 4xx) sai com 1 e falha o job.
 name: coleta
 
 on:
@@ -56,12 +59,47 @@ jobs:
 
       - run: uv sync --locked
 
-      # Fonte fora do ar não segura as outras: o processar usa a última coleta boa dela.
+      # Fonte fora do ar não segura as outras: o processar usa a última coleta boa dela. Só falha de
+      # fonte externa (rede, timeout, SSL, 429/5xx) sai com 75: vira aviso e o job segue verde. Erro real
+      # (código, dado inválido, 4xx) sai com 1 e falha o job como antes.
       - name: Coletar
-        continue-on-error: true
+        id: coletar
         env:
           FONTES: ${{ inputs.fontes }}
-        run: uv run slf coletar $FONTES
+        run: |
+          set +e
+          uv run slf coletar $FONTES
+          rc=$?
+          set -e
+          if [ "$rc" -eq 75 ]; then
+            fonte_lista=$(uv run python -c 'import json; from pathlib import Path; s=json.loads(Path("data/coleta-status.json").read_text(encoding="utf-8")); print(", ".join(f.get("fonte", "?") for f in s.get("falhas", [])))' 2>/dev/null || echo "veja o log")
+            situacao=$(uv run python -c 'import json; from pathlib import Path; print(json.loads(Path("data/coleta-status.json").read_text(encoding="utf-8")).get("situacao", ""))' 2>/dev/null || true)
+            if [ "$situacao" = "pulada" ]; then
+              titulo="Coleta pulada"
+              texto="A coleta foi pulada: as fontes públicas estão fora do ar"
+            else
+              titulo="Coleta com fontes fora do ar"
+              texto="Coleta parcial: algumas fontes públicas estão fora do ar"
+            fi
+            echo "::warning title=$titulo::$texto ($fonte_lista); os dados anteriores foram mantidos."
+            uv run python - <<'PY' >> "$GITHUB_STEP_SUMMARY" || true
+          import json
+          from pathlib import Path
+          try:
+              status = json.loads(Path("data/coleta-status.json").read_text(encoding="utf-8"))
+          except Exception:
+              status = {}
+          pulada = status.get("situacao") == "pulada"
+          print("### Coleta pulada: as fontes públicas estão fora do ar" if pulada
+                else "### Coleta parcial: fontes públicas fora do ar")
+          print()
+          print("Os dados anteriores foram mantidos; o processar usa a última coleta boa de cada fonte.")
+          for f in status.get("falhas") or []:
+              print(f"- **{f.get('fonte', '?')}**: {f.get('erro', '')}")
+          PY
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
 
       - name: Podar coletas antigas
         if: always()

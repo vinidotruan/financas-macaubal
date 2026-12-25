@@ -2,28 +2,74 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import socket
 import sys
 import traceback
 
 COLETORES = ("transferegov", "siconfi", "pncp", "camara", "congresso", "tce")
+EXIT_FONTE_FORA = 75  # "tente de novo depois": as fontes estão fora do ar, não é erro do código
 
 
-def coletar(fontes) -> list[str]:
+@dataclasses.dataclass(frozen=True)
+class FalhaColeta:
+    fonte: str
+    fora_do_ar: bool
+    erro: str
+
+
+def _gravar_status(fontes, coletadas, ignoradas, falhas) -> None:
+    """Registra em data/coleta-status.json o que a última coleta conseguiu e por que falhou."""
+    try:
+        from .config import DATA, agora
+        from .sensivel import sem_documento
+
+        if falhas and any(not f.fora_do_ar for f in falhas):
+            situacao = "erro"
+        elif falhas and not coletadas:
+            situacao = "pulada"
+        elif falhas:
+            situacao = "com_fontes_fora"
+        else:
+            situacao = "ok"
+        status = {
+            "quando": agora().isoformat(timespec="seconds"),
+            "fontes": list(fontes),
+            "coletadas": list(coletadas),
+            "ignoradas": list(ignoradas),
+            "falhas": [{"fonte": f.fonte, "fora_do_ar": f.fora_do_ar, "erro": sem_documento(f.erro)}
+                       for f in falhas],
+            "situacao": situacao,
+        }
+        DATA.mkdir(parents=True, exist_ok=True)
+        (DATA / "coleta-status.json").write_text(
+            json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as erro:  # noqa: BLE001 (o registro de situação nunca para a coleta)
+        print(f"  aviso: não gravei data/coleta-status.json ({erro})")
+
+
+def _coletar(fontes) -> list[FalhaColeta]:
     import httpx
 
     from . import diagnostico
     from .coletores import camara, congresso, pncp, siconfi, tce, transferegov
+    from .http import fonte_fora_do_ar
+
     mods = {"transferegov": transferegov, "siconfi": siconfi, "pncp": pncp, "camara": camara,
             "congresso": congresso, "tce": tce}
-    falhas = []
+    falhas: list[FalhaColeta] = []
+    coletadas: list[str] = []
+    ignoradas: list[str] = []
     with diagnostico.execucao("coleta") as ex:
         for nome in fontes:
             print(f"Coletando {nome}…")
             try:
-                mods[nome].coletar()
+                resultado = mods[nome].coletar()
+                (coletadas if resultado is not None else ignoradas).append(nome)
             except Exception as e:  # uma fonte falhar não para as outras
-                falhas.append(nome)
+                externa = fonte_fora_do_ar(e)
+                falhas.append(FalhaColeta(nome, externa, f"{type(e).__name__}: {e}"[:300]))
                 print(f"  {nome} falhou: {e}")
                 traceback.print_exc(limit=2)
                 try:
@@ -36,7 +82,30 @@ def coletar(fontes) -> list[str]:
                     diagnostico.registrar("erro", "coleta.fonte_falhou", mensagem, fonte=nome, arquivo=arquivo)
                 except Exception as erro:  # noqa: BLE001 (o diagnóstico nunca para as outras fontes)
                     print(f"  aviso: não registrei a falha de {nome} no diagnóstico ({erro})")
+    _gravar_status(fontes, coletadas, ignoradas, falhas)
     return falhas
+
+
+def coletar(fontes) -> list[str]:
+    return [f.fonte for f in _coletar(fontes)]
+
+
+def fontes_faltando() -> list[str]:
+    from .processar import FONTES
+    from .raw import ultima_coleta_boa
+
+    return sorted(fonte for fonte in FONTES if ultima_coleta_boa(fonte) is None)
+
+
+def fontes_fora_do_ar_registradas() -> set[str]:
+    from .config import DATA
+
+    try:
+        status = json.loads((DATA / "coleta-status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return {f.get("fonte") for f in status.get("falhas") or []
+            if isinstance(f, dict) and f.get("fora_do_ar")}
 
 
 def _ip_local() -> str:
@@ -55,6 +124,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("coletar", help="baixa os dados das fontes")
     c.add_argument("fontes", nargs="*", help=", ".join(COLETORES) + " (padrão: todas)")
+    sub.add_parser("verificar-fontes", help="confere se toda fonte tem coleta; 75 se só falta por fonte fora do ar")
     a = sub.add_parser("atualizar", help="monta o banco e roda as regras de sinal")
     a.add_argument("--forcar", action="store_true", help="troca o banco mesmo com teste falhando")
     a.add_argument("--proveniencia", metavar="CAMINHO",
@@ -102,8 +172,21 @@ def main(argv=None):
         invalidas = set(args.fontes) - set(COLETORES)
         if invalidas:
             p.error(f"fonte desconhecida: {', '.join(invalidas)}")
-        falhas = coletar(args.fontes or COLETORES)
-        sys.exit(1 if falhas else 0)
+        falhas = _coletar(args.fontes or COLETORES)
+        if any(not f.fora_do_ar for f in falhas):
+            sys.exit(1)
+        sys.exit(EXIT_FONTE_FORA if falhas else 0)
+    if args.cmd == "verificar-fontes":
+        faltam = fontes_faltando()
+        if not faltam:
+            print("Todas as fontes têm coleta.")
+            return
+        fora = fontes_fora_do_ar_registradas()
+        if set(faltam) <= fora:
+            print("Fontes sem coleta porque estão fora do ar na última coleta: " + ", ".join(faltam))
+            sys.exit(EXIT_FONTE_FORA)
+        print("Fontes sem coleta: " + ", ".join(faltam))
+        sys.exit(1)
     if args.cmd == "atualizar":
         from pathlib import Path
 

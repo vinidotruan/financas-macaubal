@@ -1494,6 +1494,45 @@ https://vinidotruan.github.io/financas-macaubal/ responde 200, `data/inicio.json
 `data_referencia` 17/12/2026 e a linha do topo diz `dados até 17/12/2026`. Prints em 390×844 e
 1440×900 sem rolagem lateral.
 
+### D61 · Fonte pública fora do ar vira aviso e job pulado (não falha) · 25/12/2026 · feito
+
+**Problema.** Em 20/12/2026 o PNCP falhou com `CERTIFICATE_VERIFY_FAILED` (hostname mismatch). O
+`coleta` ficou verde porque a etapa Coletar tinha `continue-on-error: true`, mas isso também escondia
+erro real de código; o `processar` falhou com `Publicação parada: sem nenhuma coleta de pncp` e o
+`publicar` falhou sem pacote (contornado depois pela D60). Rede, SSL e timeout eram tratados igual a
+JSON inválido ou bug.
+
+**Decisão.** Separar falha externa de erro real no `slf` e nos workflows:
+- `slf/http.py`: `fonte_fora_do_ar(exc)` é verdadeiro para timeout, erro de transporte/SSL, excesso
+  de redirecionamentos, HTTP 429 e 5xx; 4xx, `ValueError`, `RuntimeError` e protocolo inválido são
+  erro real.
+- `slf/cli.py`: `slf coletar` grava `data/coleta-status.json` (fontes, coletadas, ignoradas, falhas
+  com `fora_do_ar` e situação `ok`/`com_fontes_fora`/`pulada`/`erro`) e sai com 0, 75 (só falha
+  externa) ou 1 (qualquer erro real). `slf verificar-fontes` sai com 0 se todas as fontes têm coleta,
+  75 se as que faltam estão registradas como fora do ar, e 1 nos demais casos.
+- `coleta.yml`: sem `continue-on-error`; saída 75 vira `::warning::` e resumo no job, mantendo caches
+  e diagnóstico; saída 1 continua falhando o job.
+- `processar.yml`: job `portao` restaura caches, decide se reprocessa e roda `slf verificar-fontes`.
+  Se 75, emite `::warning::` e resumo, registra `processar.fontes_fora_do_ar` no diagnóstico, fecha o
+  diagnóstico e grava o run_id em `diagnostico/_processar-pulada`; o job `processar` fica `skipped`.
+  Se 1 (fonte sem coleta que não é de fonte fora do ar), o job `processar` roda e falha como antes,
+  com `processar.fonte_sem_coleta`. Erro real de código/dado durante o processamento segue falhando.
+- `publicar.yml`: job `portao` confere o marcador pelo run_id do processar; se foi pulado por fonte
+  fora do ar, emite `::warning::` e resumo e os jobs `montar` e `publicar` ficam `skipped`. Marca
+  antiga, processar que falhou de verdade e `workflow_dispatch` não pulam.
+
+**Limitação do GitHub Actions.** Só existe job `skipped` via `if:`; um run que emite `::warning::` e
+resumo precisa de um job que execute. Por isso o resultado é run verde com o job pesado `skipped` e
+o aviso visível no run (não existe run `skipped` emitindo aviso).
+
+**Onde está.** `slf/http.py`, `slf/cli.py`, `.github/workflows/coleta.yml`,
+`.github/workflows/processar.yml`, `.github/workflows/publicar.yml`, `tests/test_fontes_fora.py`.
+
+**Conferência (25/12/2026).** `uv run pytest` → 294 passed; `uv run ruff check .` → ok; YAML dos quatro
+workflows válido; simulação local dos scripts com `uv` falso: coleta 75 pulada/parcial emite aviso e
+resumo, 1 falha, 0 segue normal; portão 75/0/1; publicar pula com run_id atual, não pula com marca
+antiga nem sem marca.
+
 ---
 
 ## Em aberto

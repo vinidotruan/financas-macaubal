@@ -8,6 +8,10 @@
 # o commit do pacote anterior; mudança só de tela reaproveita o pacote, e o publicar vai ao ar sem
 # reprocessar nada.
 #
+# Fontes fora do ar (D61): quando falta coleta de uma fonte e a última coleta dele falhou por motivo
+# externo (rede, timeout, SSL, 429/5xx), o portão emite aviso e resumo, e o job `processar` fica pulado
+# (skipped) em vez de falhar. Erro real de código ou de dado inválido continua rodando e falhando aqui.
+#
 # Diagnóstico (D45): eventos e log de cada execução ficam em diagnostico/, num cache diagnostico- que
 # acumula entre os três workflows. Se este workflow falha, o publicar roda assim mesmo, com o último
 # pacote bom, para a página de diagnóstico mostrar a falha.
@@ -28,7 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  processar:
+  portao:
     # Coleta terminada (com qualquer conclusão), ou CI verde num push deste repositório para main. Um pull
     # request de fork com um branch chamado main também dispara o workflow_run, por isso o filtro de evento
     # e de repositório.
@@ -38,17 +42,18 @@ jobs:
        (github.event.workflow_run.name == 'coleta' ||
         (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     # Por garantia (D45, ajuste de 16/12/2026): a regra do GitHub diz que um workflow_run só lê cache; este
-    # job gravava mesmo assim, mas se passar a ser negado o site congela nos dados antigos sem erro nenhum.
+    # job grava mesmo assim, e se passar a ser negado o site congela nos dados antigos sem erro nenhum.
     # O filtro acima barra fork: só roda depois da coleta ou de um push deste repositório.
     cache-mode: write
-    permissions:
-      contents: write   # só para a Release do pacote de dados abertos (desligada sem PUBLICAR_RELEASE)
     env:
       SLF_REVISAO: config/revisao-publica.json
       SLF_DIAGNOSTICO: diagnostico
       PYTHONUNBUFFERED: "1"
+    outputs:
+      reprocessar: ${{ steps.decidir.outputs.reprocessar }}
+      pular: ${{ steps.fontes.outputs.pular }}
     steps:
       # CI: o commit que passou no CI. Coleta e pedido à mão: o main de agora.
       - uses: actions/checkout@v5
@@ -111,16 +116,6 @@ jobs:
           key: dados-${{ github.run_id }}
           restore-keys: dados-
 
-      # O histórico dos sinais (primeira vez, reabertura do descartado, D17) vem do banco anterior. Quem
-      # guarda o banco é o processar (cache banco-); sem ele, vale o que veio no cache da coleta.
-      - name: Banco anterior (histórico dos sinais)
-        if: steps.decidir.outputs.reprocessar == 'true'
-        uses: actions/cache/restore@v5
-        with:
-          path: data/slf.duckdb
-          key: banco-${{ github.run_id }}
-          restore-keys: banco-
-
       - name: Sem dados no cache, nada a processar
         if: steps.decidir.outputs.reprocessar == 'true' && steps.dados.outputs.cache-matched-key == ''
         run: |
@@ -130,11 +125,104 @@ jobs:
           exit 1
 
       # Fonte sem nenhuma coleta no cache tira uma parte do site (as fotos e os cargos, em 19/11): o
-      # --exigir-fontes registra no diagnóstico e para aqui, e os dados do site ficam como estavam. Resolve
-      # com a coleta à mão só dessa fonte (coleta.yml, entrada "fontes").
+      # --exigir-fontes registra no diagnóstico e para o job processar, e os dados do site ficam como
+      # estavam. Se a falta é só de fonte que a última coleta registrou fora do ar, o processar é pulado
+      # com aviso; o job processar fica skipped. Qualquer outro caso segue para o job processar, que falha
+      # como antes e lista as fontes no resumo. Resolve com a coleta à mão só dessa fonte (entrada "fontes").
+      - name: Portão das fontes
+        id: fontes
+        if: steps.decidir.outputs.reprocessar == 'true' && steps.dados.outputs.cache-matched-key != ''
+        run: |
+          set +e
+          saida=$(uv run slf verificar-fontes 2>&1)
+          rc=$?
+          set -e
+          echo "$saida"
+          if [ "$rc" -eq 75 ]; then
+            motivo=$(printf '%s\n' "$saida" | sed -n 's/^Fontes sem coleta porque estão fora do ar na última coleta: //p')
+            echo "pular=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Processar pulado::As fontes públicas estão fora do ar ($motivo); os dados do site ficam como estavam."
+            {
+              echo "### Processar pulado: as fontes públicas estão fora do ar"
+              echo
+              echo "Sem coleta de **$motivo**. Os dados do site ficam como estavam; quando a fonte voltar, o próximo ciclo processa."
+            } >> "$GITHUB_STEP_SUMMARY"
+            uv run slf diagnostico registrar --etapa processar --tipo aviso \
+              --codigo processar.fontes_fora_do_ar --mensagem "$saida" || true
+            mkdir -p diagnostico
+            printf '%s\n' "$GITHUB_RUN_ID" > diagnostico/_processar-pulada
+          elif [ "$rc" -eq 0 ]; then
+            echo "pular=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pular=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Quando o job processar não vai rodar (pulado ou portão falhou), o diagnóstico fecha e é guardado
+      # aqui; quando o job processar roda, quem fecha e guarda é ele.
+      - name: Fechar o diagnóstico
+        if: always() && steps.decidir.outputs.reprocessar == 'true' && (failure() || steps.fontes.outputs.pular == 'true')
+        run: |
+          mkdir -p diagnostico
+          uv run slf diagnostico fechar-abertas --motivo "o job terminou sem processar (portão: ${{ job.status }})" || true
+          uv run slf diagnostico podar || true
+
+      - name: Guardar o diagnóstico
+        if: always() && steps.decidir.outputs.reprocessar == 'true' && (failure() || steps.fontes.outputs.pular == 'true')
+        uses: actions/cache/save@v5
+        with:
+          path: diagnostico
+          key: diagnostico-${{ github.run_id }}
+
+  processar:
+    needs: portao
+    if: needs.portao.outputs.reprocessar == 'true' && needs.portao.outputs.pular != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    cache-mode: write
+    permissions:
+      contents: write   # só para a Release do pacote de dados abertos (desligada sem PUBLICAR_RELEASE)
+    env:
+      SLF_REVISAO: config/revisao-publica.json
+      SLF_DIAGNOSTICO: diagnostico
+      PYTHONUNBUFFERED: "1"
+    steps:
+      # CI: o commit que passou no CI. Coleta e pedido à mão: o main de agora.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.name == 'ci' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      - name: Diagnóstico das execuções anteriores
+        uses: actions/cache/restore@v5
+        with:
+          path: diagnostico
+          key: diagnostico-${{ github.run_id }}
+          restore-keys: diagnostico-
+
+      - name: Dados da última coleta
+        uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: dados-${{ github.run_id }}
+          restore-keys: dados-
+
+      # O histórico dos sinais (primeira vez, reabertura do descartado, D17) vem do banco anterior. Quem
+      # guarda o banco é o processar (cache banco-); sem ele, vale o que veio no cache da coleta.
+      - name: Banco anterior (histórico dos sinais)
+        uses: actions/cache/restore@v5
+        with:
+          path: data/slf.duckdb
+          key: banco-${{ github.run_id }}
+          restore-keys: banco-
+
       - name: Montar o banco
         id: montar
-        if: steps.decidir.outputs.reprocessar == 'true'
         run: uv run slf atualizar --exigir-fontes
 
       - name: Fonte sem coleta, no resumo do run
@@ -148,14 +236,12 @@ jobs:
 
       # antes da exportação e da conferência: o histórico vale mesmo se a publicação parar
       - name: Guardar o banco para o próximo processar
-        if: steps.decidir.outputs.reprocessar == 'true'
         uses: actions/cache/save@v5
         with:
           path: data/slf.duckdb
           key: banco-${{ github.run_id }}
 
       - name: Exportar em modo público
-        if: steps.decidir.outputs.reprocessar == 'true'
         run: |
           rm -rf pacote
           uv run slf exportar --modo publico --saida pacote
@@ -166,7 +252,6 @@ jobs:
       # mostra só a forma do trecho (o log é público).
       # Falso positivo: config/sensivel-liberados.yaml
       - name: Conferir dados sensíveis
-        if: steps.decidir.outputs.reprocessar == 'true'
         run: |
           if ! uv run slf conferir --pasta pacote > conferencia.txt; then
             { echo '### Publicação parada: dado sensível no export (D40)'; echo '```'; cat conferencia.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -176,14 +261,12 @@ jobs:
           cat conferencia.txt
 
       - name: Resumo
-        if: steps.decidir.outputs.reprocessar == 'true'
         run: |
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           uv run slf status >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar o pacote para o publicar
-        if: steps.decidir.outputs.reprocessar == 'true'
         uses: actions/cache/save@v5
         with:
           path: pacote
@@ -193,7 +276,7 @@ jobs:
       # Release do GitHub, uma por data de referência; o Zenodo pode arquivar cada uma com DOI. Só com a
       # variável PUBLICAR_RELEASE = true: abrir as tabelas é decisão do Ruan. Passa pela conferência antes.
       - name: Pacote de dados abertos na Release
-        if: steps.decidir.outputs.reprocessar == 'true' && vars.PUBLICAR_RELEASE == 'true'
+        if: vars.PUBLICAR_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -217,14 +300,14 @@ jobs:
 
       # O diagnóstico sai também quando a etapa falha, e nunca deixa o job vermelho por conta própria (D45).
       - name: Fechar o diagnóstico
-        if: always() && steps.decidir.outputs.reprocessar == 'true'
+        if: always()
         run: |
           mkdir -p diagnostico
           uv run slf diagnostico fechar-abertas --motivo "o job terminou com ${{ job.status }}" || true
           uv run slf diagnostico podar || true
 
       - name: Guardar o diagnóstico
-        if: always() && steps.decidir.outputs.reprocessar == 'true'
+        if: always()
         uses: actions/cache/save@v5
         with:
           path: diagnostico

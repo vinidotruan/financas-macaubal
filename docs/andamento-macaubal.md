@@ -244,3 +244,20 @@ Só trabalho local: nada publicado. Dados da cidade em `config/ente.yaml`.
 - Testes e lint locais antes do push: `uv run pytest` → 271 passed; `uv run ruff check .` → ok;
   `npm run build:estatico` ok. O JS publicado não contém `/Users/`, `localhost`, e-mail pessoal ou
   `proton.me`.
+
+## Fontes fora do ar não falham mais o pipeline (D61) · 25/12/2026
+
+- `slf/http.py` classifica `fonte_fora_do_ar` (timeout, transporte/SSL, 429, 5xx); `slf coletar` grava
+  `data/coleta-status.json` e sai com 75 quando só houve falha externa, 1 quando há erro real
+  (código, dado inválido, 4xx); `slf verificar-fontes` sai com 0/75/1.
+- `coleta.yml` troca `continue-on-error` por captura de saída: 75 vira `::warning::` e resumo no job
+  (run verde, dados anteriores mantidos); 1 falha o job.
+- `processar.yml` ganha o job `portao`: se `verificar-fontes` sair 75, emite aviso e resumo, registra
+  `processar.fontes_fora_do_ar`, grava `diagnostico/_processar-pulada` e o job `processar` fica
+  `skipped`; erro real segue para o job pesado e falha como antes.
+- `publicar.yml` ganha o job `portao`: se o processar foi pulado por fonte fora do ar (mesmo run_id),
+  emite aviso e resumo e pula `montar` e `publicar`.
+- Conferência local: `uv run pytest` → 294 passed; `uv run ruff check .` → ok; YAML válido; simulação
+  dos scripts com `uv` falso nos cenários 75 pulada, 75 parcial, 1 erro real, 0 normal, marcador de
+  publicar atual/antigo/ausente. Nenhuma coleta real foi disparada; o teste de ponta a ponta será a
+  próxima execução do Actions.

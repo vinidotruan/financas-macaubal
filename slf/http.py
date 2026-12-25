@@ -17,6 +17,17 @@ def _transitorio(exc: BaseException) -> bool:
     return False
 
 
+def fonte_fora_do_ar(exc: BaseException) -> bool:
+    """Falha externa (rede, timeout, SSL, 429 ou 5xx), não erro de código nem de dado inválido."""
+    if isinstance(exc, httpx.UnsupportedProtocol):
+        return False
+    if isinstance(exc, (httpx.TimeoutException, httpx.TransportError, httpx.TooManyRedirects)):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code == 429 or exc.response.status_code >= 500
+    return False
+
+
 class Cliente:
     def __init__(self, pausa: float = 0.25, timeout: float = 60):
         self.pausa = pausa
